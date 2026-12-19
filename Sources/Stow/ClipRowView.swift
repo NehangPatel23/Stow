@@ -6,6 +6,7 @@ struct ClipRowView: View {
     var clip: Clip
     var theme: Theme
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isSelected: Bool { model.selection.contains(clip.id) }
     @State private var hovered = false
@@ -91,22 +92,23 @@ struct ClipRowView: View {
                 .padding(.leading, 34)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 9)
         .padding(.vertical, model.preferences.rowDensity.verticalPadding)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(isSelected ? theme.highlight : (hovered ? theme.chip.opacity(0.85) : Color.clear))
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(isSelected ? theme.highlight : (hovered ? theme.chip.opacity(0.9) : Color.clear))
         )
         .overlay(alignment: .leading) {
-            if isSelected {
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(theme.accent)
-                    .frame(width: 2)
-                    .padding(.vertical, model.preferences.rowDensity.verticalPadding)
-                    .padding(.leading, 3)
-            }
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(theme.accent)
+                .frame(width: 2.5)
+                .padding(.vertical, model.preferences.rowDensity.verticalPadding + 2)
+                .padding(.leading, 3)
+                .opacity(isSelected ? 1 : 0)
+                .scaleEffect(y: isSelected ? 1 : 0.65, anchor: .center)
+                .animation(reduceMotion ? nil : Theme.selectMotion, value: isSelected)
         }
-        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
         .onHover { hovered = $0 }
         .onTapGesture(count: 2) {
             model.selectOnly(clip.id)
@@ -228,6 +230,13 @@ struct ClipRowView: View {
                 Button("Paste in order") { model.pasteSelection(separator: "\n") }
                 Button("Join with comma") { model.pasteSelection(separator: ", ") }
                 Button("Join with…") { model.askJoinSeparator() }
+                Button("Export selection…") { model.exportSelectedClips() }
+            } else {
+                Divider()
+                Button("Export clip…") {
+                    model.selectOnly(clip.id)
+                    model.exportSelectedClips()
+                }
             }
             Divider()
             Button("Delete") {
@@ -309,6 +318,7 @@ struct SnippetRowView: View {
     var snippet: Snippet
     var theme: Theme
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovered = false
 
     private var isSelected: Bool { model.selection.contains(snippet.id) }
@@ -360,13 +370,23 @@ struct SnippetRowView: View {
                 }
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 9)
         .padding(.vertical, model.preferences.rowDensity.verticalPadding)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(isSelected ? theme.highlight : (hovered ? theme.chip.opacity(0.85) : Color.clear))
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(isSelected ? theme.highlight : (hovered ? theme.chip.opacity(0.9) : Color.clear))
         )
-        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(theme.accent)
+                .frame(width: 2.5)
+                .padding(.vertical, model.preferences.rowDensity.verticalPadding + 2)
+                .padding(.leading, 3)
+                .opacity(isSelected ? 1 : 0)
+                .scaleEffect(y: isSelected ? 1 : 0.65, anchor: .center)
+                .animation(reduceMotion ? nil : Theme.selectMotion, value: isSelected)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
         .onHover { hovered = $0 }
         .onTapGesture { model.click(snippet.id) }
         .onTapGesture(count: 2) {

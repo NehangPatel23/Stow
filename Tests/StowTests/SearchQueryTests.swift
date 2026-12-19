@@ -10,6 +10,20 @@ final class SearchQueryTests: XCTestCase {
         XCTAssertTrue(query.pinnedOnly)
     }
 
+    func testBundleAndURLOperators() {
+        let query = SearchQuery.parse("bundle:com.apple.Safari url:github")
+        XCTAssertEqual(query.bundleID, "com.apple.Safari")
+        XCTAssertEqual(query.pageURL, "github")
+        let match = makeClip(text: "selection", app: "Safari", bundle: "com.apple.Safari", pageURL: "https://github.com/stow")
+        let missBundle = makeClip(text: "selection", app: "Chrome", bundle: "com.google.Chrome", pageURL: "https://github.com/stow")
+        let missURL = makeClip(text: "selection", app: "Safari", bundle: "com.apple.Safari", pageURL: "https://example.com")
+        let now = Date()
+        XCTAssertTrue(query.matches(match, now: now))
+        XCTAssertFalse(query.matches(missBundle, now: now))
+        XCTAssertFalse(query.matches(missURL, now: now))
+        XCTAssertFalse(query.matches(Snippet(id: UUID(), createdAt: now, title: "x", text: "y", kind: .text)))
+    }
+
     func testConflictingKindsAreImpossible() {
         let query = SearchQuery.parse("type:image").merging(kind: .text, pinned: false)
         XCTAssertTrue(query.impossible)

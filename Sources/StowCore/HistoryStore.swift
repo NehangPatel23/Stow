@@ -339,6 +339,22 @@ final class HistoryStore: @unchecked Sendable {
         }
     }
 
+    /// How many distinct image hashes still need OCR (for Storage UI).
+    func pendingOCRCount() throws -> Int {
+        try lock.withLock {
+            try int(
+                """
+                SELECT COUNT(DISTINCT content_hash)
+                FROM clips
+                WHERE kind = 'image'
+                  AND image_path IS NOT NULL
+                  AND ocr_text IS NULL
+                """,
+                bindings: { _ in }
+            )
+        }
+    }
+
     @discardableResult
     func delete(contentHash: String) throws -> [Clip] {
         try lock.withLock {

@@ -17,7 +17,7 @@ struct PanelRootView: View {
                 libraryContent(theme)
             }
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.notice?.id)
+        .animation(reduceMotion ? nil : Theme.toastMotion, value: model.notice?.id)
         .sheet(item: $model.clipBeingEdited) { clip in
             ClipEditorView(clip: clip) { attributed in
                 model.saveEditedClip(clip, attributed: attributed)
@@ -79,8 +79,18 @@ struct PanelRootView: View {
                 listColumn(theme)
                     .frame(width: surface == .quickPick ? 320 : 360)
                     .frame(maxHeight: surface == .library ? .infinity : PanelMetrics.quickBand(for: model))
-                Rectangle().fill(theme.separator).frame(width: 1)
+                LinearGradient(
+                    colors: [
+                        theme.separator.opacity(0),
+                        theme.separator,
+                        theme.separator.opacity(0),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(width: 1)
                 PreviewPaneView(model: model, theme: theme)
+                    .background(theme.previewWash)
                     .frame(maxWidth: .infinity, maxHeight: surface == .library ? .infinity : PanelMetrics.quickBand(for: model))
             }
             .overlay(alignment: .top) { toastOverlay(theme) }
@@ -88,7 +98,7 @@ struct PanelRootView: View {
         }
         .frame(width: surface == .quickPick ? PanelMetrics.quickWidth : nil, alignment: .top)
         .frame(maxWidth: surface == .library ? .infinity : nil, maxHeight: surface == .library ? .infinity : nil, alignment: .top)
-        .background(theme.background)
+        .background { theme.atmosphere }
         .environment(model)
         .onAppear { searchFocused = true }
         .onChange(of: model.focusToken) { _, _ in searchFocused = true }
@@ -117,8 +127,8 @@ struct PanelRootView: View {
         .onChange(of: model.undo) { _, _ in relayout() }
         .onChange(of: model.showPermission) { _, _ in relayout() }
         .onChange(of: model.preferences.showShortcutFooter) { _, _ in relayout() }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.selectedID)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.library)
+        .animation(reduceMotion ? nil : Theme.selectMotion, value: model.selectedID)
+        .animation(reduceMotion ? nil : Theme.panelMotion, value: model.library)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(surface == .quickPick ? "Stow quick panel" : "Stow library")
     }
@@ -129,28 +139,40 @@ struct PanelRootView: View {
     }
 
     private func header(_ theme: Theme) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                AppIconMark(size: surface == .library ? 48 : 32)
-                Text("Stow")
-                    .font(.system(size: surface == .library ? 20 : 15, weight: .semibold))
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                AppIconMark(size: surface == .library ? 44 : 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Stow")
+                        .font(theme.brandFont(size: surface == .library ? 22 : 16))
+                        .tracking(-0.3)
+                    Text(model.library == .snippets ? "Snippets" : "Clipboard")
+                        .font(theme.bodyFont(size: 11, weight: .medium))
+                        .foregroundStyle(theme.secondary)
+                }
                 Text(model.activeHotkeyLabel)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(theme.bodyFont(size: 11, weight: .semibold))
                     .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(theme.chipActive))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(theme.chipActive)
+                    )
                 if model.isPresenting {
                     Text("Titles only")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(theme.bodyFont(size: 11, weight: .semibold))
                         .foregroundStyle(theme.secondary)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(theme.chip))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(theme.chip)
+                        )
                         .help("Screen sharing or recording is active")
                         .accessibilityLabel("Titles only while presenting")
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 Picker("Library", selection: $model.library) {
                     ForEach(Library.allCases) { library in
                         Text(library.title).tag(library)
@@ -168,7 +190,10 @@ struct PanelRootView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(model.preferences.keepPanelOpen ? theme.accent : theme.secondary)
                         .frame(width: 28, height: 28)
-                        .background(Circle().fill(model.preferences.keepPanelOpen ? theme.chipActive : theme.chip))
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(model.preferences.keepPanelOpen ? theme.chipActive : theme.chip)
+                        )
                 }
                 .buttonStyle(.plain)
                 .help(model.preferences.keepPanelOpen ? "Panel stays open while pasting" : "Keep panel open while pasting")
@@ -183,11 +208,12 @@ struct PanelRootView: View {
                     .accessibilityHidden(true)
                 TextField(
                     model.library == .snippets
-                        ? "Search snippets, or board:Support"
-                        : "Search, or type:image, app:Safari, from:today",
+                        ? "Search snippets, or board:Support abbr:addr"
+                        : "Search, or type:image app:Safari url:github bundle:com.apple from:today",
                     text: $model.query
                 )
                     .textFieldStyle(.plain)
+                    .font(theme.bodyFont(size: 13))
                     .focused($searchFocused)
                     .accessibilityLabel(model.library == .snippets ? "Search snippets" : "Search history")
                 if !model.query.isEmpty {
@@ -202,12 +228,15 @@ struct PanelRootView: View {
                     .accessibilityLabel("Clear search")
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(theme.card))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(theme.card)
+            )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(theme.separator, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(searchFocused ? theme.accent.opacity(0.28) : theme.separator, lineWidth: 1)
             )
             chips(theme)
             if model.library == .snippets {
@@ -215,7 +244,7 @@ struct PanelRootView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, surface == .library ? 8 : 16)
+        .padding(.top, surface == .library ? 10 : 16)
         .padding(.bottom, 12)
     }
 
@@ -241,7 +270,10 @@ struct PanelRootView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.secondary)
                 .frame(width: 28, height: 28)
-                .background(Circle().fill(theme.chip))
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(theme.chip)
+                )
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -313,17 +345,20 @@ struct PanelRootView: View {
 
     private func chip(_ title: String, symbol: String, active: Bool, theme: Theme, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Image(systemName: symbol)
                     .font(.system(size: 9, weight: .semibold))
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(theme.bodyFont(size: 11, weight: .medium))
             }
             .foregroundStyle(active ? theme.accent : theme.secondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(active ? theme.chipActive : theme.chip))
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(active ? theme.chipActive : theme.chip)
+            )
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -371,11 +406,11 @@ struct PanelRootView: View {
         } else {
             ForEach(model.historySections) { section in
                 Text(section.title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(0.6)
-                    .foregroundStyle(theme.secondary)
+                    .font(theme.bodyFont(size: 10, weight: .semibold))
+                    .tracking(0.8)
+                    .foregroundStyle(theme.secondary.opacity(0.9))
                     .padding(.horizontal, 8)
-                    .padding(.top, 8)
+                    .padding(.top, 10)
                 ForEach(section.entries) { entry in
                     switch entry {
                     case .clip(let clip):
@@ -404,11 +439,11 @@ struct PanelRootView: View {
         } else {
             ForEach(model.snippetSections) { section in
                 Text(section.title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(0.6)
-                    .foregroundStyle(theme.secondary)
+                    .font(theme.bodyFont(size: 10, weight: .semibold))
+                    .tracking(0.8)
+                    .foregroundStyle(theme.secondary.opacity(0.9))
                     .padding(.horizontal, 8)
-                    .padding(.top, 8)
+                    .padding(.top, 10)
                 ForEach(section.snippets) { snippet in
                     SnippetRowView(snippet: snippet, theme: theme)
                         .id(snippet.id)
@@ -418,21 +453,21 @@ struct PanelRootView: View {
     }
 
     private func emptyState(title: String, detail: String, symbol: String, theme: Theme) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(theme.accent)
-                .frame(width: 32, height: 32)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
+                .frame(width: 34, height: 34)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(theme.titleFont(size: 14))
             Text(detail)
-                .font(.system(size: 12))
+                .font(theme.bodyFont(size: 12))
                 .foregroundStyle(theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(14)
     }
 
     private func footer(_ theme: Theme) -> some View {
@@ -468,10 +503,17 @@ struct PanelRootView: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(theme.card.opacity(0.55))
-        .overlay(alignment: .top) { Rectangle().fill(theme.separator).frame(height: 1) }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .background(theme.card.opacity(0.62))
+        .overlay(alignment: .top) {
+            LinearGradient(
+                colors: [theme.separator.opacity(0), theme.separator, theme.separator.opacity(0)],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(height: 1)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Shortcuts")
     }
@@ -479,12 +521,12 @@ struct PanelRootView: View {
     private func footerKey(_ shortcut: String, _ name: String, _ theme: Theme) -> some View {
         HStack(spacing: 5) {
             Text(shortcut)
-                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                .font(theme.bodyFont(size: 10, weight: .semibold))
                 .padding(.horizontal, 5)
                 .padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(theme.keycap))
             Text(name)
-                .font(.system(size: 11))
+                .font(theme.bodyFont(size: 11))
         }
         .foregroundStyle(theme.secondary)
         .accessibilityElement(children: .combine)

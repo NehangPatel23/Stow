@@ -299,9 +299,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         library.backgroundColor = NSColor(name: nil) { appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             if dark {
-                return NSColor(srgbRed: 0.11, green: 0.098, blue: 0.09, alpha: 1)
+                return NSColor(srgbRed: 0.09, green: 0.10, blue: 0.12, alpha: 1)
             }
-            return NSColor(srgbRed: 0.965, green: 0.953, blue: 0.933, alpha: 1)
+            return NSColor(srgbRed: 0.94, green: 0.945, blue: 0.955, alpha: 1)
         }
         library.contentView = host(for: PanelRootView(model: model, surface: .library))
     }

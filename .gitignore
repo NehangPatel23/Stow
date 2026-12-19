@@ -33,6 +33,11 @@ playground.xcworkspace
 build/
 DerivedData/
 
+# Brag / Hyperframes render cache (keep composition source + deliverables)
+brag-output/composition/.hyperframes/
+brag-output/work/
+brag-output/**/node_modules/
+
 # CocoaPods
 #
 # We recommend against adding the Pods directory to your .gitignore. However

@@ -47,9 +47,16 @@ final class SyncEngine {
     private(set) var status: SyncStatus = .idle
     var onStatusChange: (@MainActor (SyncStatus) -> Void)?
     var onLibraryMerged: (@MainActor () -> Void)?
+    /// Called when a security-scoped bookmark was stale and successfully refreshed.
+    var onBookmarkRefreshed: (@MainActor (Data, String) -> Void)?
 
     init(store: HistoryStore) {
         self.store = store
+    }
+
+    private func noteResolvedFolder(_ resolved: SyncFolderAccess.ResolvedFolder) {
+        guard let refreshed = resolved.refreshedBookmark else { return }
+        onBookmarkRefreshed?(refreshed, SyncFolderAccess.displayPath(for: resolved.url))
     }
 
     func apply(preferences: Preferences) {
@@ -126,8 +133,9 @@ final class SyncEngine {
 
     private func push(preferences: Preferences) async {
         guard preferences.syncEnabled, readyToPush else { return }
+        SyncKeychain.explainAccessIfNeeded()
         guard let passphrase = SyncKeychain.loadPassphrase() else {
-            setStatus(.error("Set a sync passphrase first."))
+            setStatus(.error("Set a sync passphrase first, or Allow Keychain access if macOS asked."))
             return
         }
         guard let bookmark = preferences.syncFolderBookmark else {
@@ -146,6 +154,7 @@ final class SyncEngine {
         do {
             let resolved = try SyncFolderAccess.resolve(bookmark)
             defer { resolved.stopAccessing() }
+            noteResolvedFolder(resolved)
 
             let destination = resolved.url.appendingPathComponent(SyncCrypto.fileName)
             let history = (try? store.foldedHistory()) ?? []
@@ -195,8 +204,9 @@ final class SyncEngine {
             guard preferences.syncEnabled else { return nil }
         }
         guard !isWriting else { return nil }
+        SyncKeychain.explainAccessIfNeeded()
         guard let passphrase = SyncKeychain.loadPassphrase() else {
-            setStatus(.error("Set a sync passphrase first."))
+            setStatus(.error("Set a sync passphrase first, or Allow Keychain access if macOS asked."))
             return nil
         }
         guard let bookmark = preferences.syncFolderBookmark else {
@@ -207,6 +217,7 @@ final class SyncEngine {
         do {
             let resolved = try SyncFolderAccess.resolve(bookmark)
             defer { resolved.stopAccessing() }
+            noteResolvedFolder(resolved)
 
             let packageURL = resolved.url.appendingPathComponent(SyncCrypto.fileName)
             guard FileManager.default.fileExists(atPath: packageURL.path) else {

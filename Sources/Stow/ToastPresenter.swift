@@ -21,10 +21,10 @@ struct ToastBanner: View {
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(notice.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(theme.bodyFont(size: 13, weight: .semibold))
                 if let detail = notice.detail, !detail.isEmpty {
                     Text(detail)
-                        .font(.system(size: 12))
+                        .font(theme.bodyFont(size: 12))
                         .foregroundStyle(theme.secondary)
                         .lineLimit(1)
                 }
@@ -41,9 +41,15 @@ struct ToastBanner: View {
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 9)
-        .background(theme.card, in: Capsule())
-        .overlay(Capsule().strokeBorder(theme.separator))
-        .shadow(color: theme.shadow, radius: 10, y: 4)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(theme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(theme.separator)
+        )
+        .shadow(color: theme.shadow, radius: 12, y: 5)
     }
 }

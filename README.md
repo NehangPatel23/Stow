@@ -17,12 +17,18 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-pre--alpha-6b7280?style=flat-square" alt="Status: pre-alpha" />
   <img src="https://img.shields.io/badge/platform-macOS-0ea5e9?style=flat-square" alt="Platform: macOS" />
+  <img src="https://img.shields.io/badge/shortcut-%E2%8C%98%E2%87%A7C-544536?style=flat-square" alt="Shortcut: ⌘⇧C" />
   <img src="https://img.shields.io/badge/history-on_this_Mac-14b8a6?style=flat-square" alt="History stays on this Mac" />
-  <img src="https://img.shields.io/badge/first_version-15_of_15-8b5cf6?style=flat-square" alt="First version: 15 of 15" />
-  <img src="https://img.shields.io/badge/later_wave-11_of_11-8b5cf6?style=flat-square" alt="Later wave: 11 of 11" />
-  <img src="https://img.shields.io/badge/further_ideas-16_of_25-8b5cf6?style=flat-square" alt="Further ideas: 16 of 25" />
+  <img src="https://img.shields.io/badge/account-not_required-6b7280?style=flat-square" alt="Account not required" />
+  <img src="https://img.shields.io/badge/secrets-skipped-b45309?style=flat-square" alt="Secrets skipped" />
+  <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square" alt="Swift 6" />
+</p>
+
+<p align="center">
+  <a href="./brag-output/brag.mp4">
+    <img src="./brag-output/brag.gif" alt="Stow — ⌘⇧C clipboard history on this Mac" width="720" />
+  </a>
 </p>
 
 ---
@@ -65,9 +71,9 @@ The first version, later wave, and further ideas are in the app. Sync stays off 
 | **Match Maccy** | Hotkey and menu-bar icon, search-as-you-type, number keys, pin, delete and clear, pause and ignore-next-copy, concealed pasteboard types |
 | **First version** | Panel, preview, type recognition, filters, shortcut footer and context menu, paste-target awareness, a separate snippets list, undo on the toast, secret skip, app exclusions, source and time, duplicate folding, drag-out images and files, paused icon, first-run splash |
 | **Later wave** | Clip transforms and multi-paste, snippet boards, `{{field}}` fill-in templates, keep-open pin, compact rows, storage rules, opt-in abbreviations, local archive, on-device OCR, opt-in encrypted folder sync, Universal Clipboard toggle, Shortcuts (latest clip, search, save as snippet) |
-| **Further** | One-shot paste, named slots (⌃⌥1–5), menu of recent items, Frequent, edit-before-paste, split lines, line tools, length in the preview, do the obvious thing, keep the page URL, inline result, copy bursts, diff two clips, notes and snippet history, per-app and Focus defaults, selection chip (off by default), desktop snippets widget (with pause), hide contents while presenting, Touch ID after idle (off by default), short-code expiry (off by default), ignore patterns, large-copy cap (off by default), skip-our-own-copies, and accessible panel (VoiceOver labels, Reduce Motion, Large rows, remembered display) are in the app |
+| **Further** | One-shot paste, named slots (customizable shortcuts), menu of recent items, Frequent, edit-before-paste, split lines, line tools, length in the preview, do the obvious thing, keep the page URL, inline result, copy bursts, diff two clips, notes and snippet history, per-app and Focus defaults, selection chip (off by default), desktop snippets widget (with pause), hide contents while presenting, Touch ID after idle (off by default), short-code expiry (off by default), ignore patterns, large-copy cap (on by default), skip-our-own-copies, and accessible panel are in the app |
 
-Daily use is next — polish and feedback, not another catalog wave.
+Polish shipped on top of the catalog: refreshed first-run copy, large-copy cap on by default, `bundle:` / `url:` search, export selection, slot shortcut recording, OCR backlog in Storage, and sync bookmark refresh.
 
 ---
 
@@ -78,14 +84,14 @@ Full wording and checkboxes live in the catalog. This is the map.
 | Area | Shipped | Still later |
 | --- | --- | --- |
 | **See it** | Preview pane, type recognition (text, rich text, code, link, email, color, image, file), characters / words / lines on text clips and snippets, inline result for sums / currency / unit conversion, drag-out thumbnails, source app and Today / Yesterday / Older | — |
-| **Find it** | Type, pin, and Frequent chips on history; type and pin chips on snippets; operators like `type:image`, `from:today`, `board:Support`, and `abbr:addr`; duplicate folding; copy bursts (same-app copies a few seconds apart collapse into one expandable session; off while searching or on Frequent); on-device OCR for text inside screenshots | — |
+| **Find it** | Type, pin, and Frequent chips on history; type and pin chips on snippets; operators like `type:image`, `from:today`, `app:Safari`, `bundle:com.apple.Safari`, `url:github`, `board:Support`, and `abbr:addr`; duplicate folding; copy bursts (same-app copies a few seconds apart collapse into one expandable session; off while searching or on Frequent); on-device OCR for text inside screenshots | — |
 | **Paste it** | Return copies. Option-Return pastes. Shift-Option-Return pastes plain text. Command-Option-Return pastes once and restores the previous clipboard (a Settings toggle makes Option-Return do the same). Named slots (⌃⌥1–5) paste a saved register with the panel closed. Terminals get plain text. A secure field is copied, not typed into. Edit for Paste changes the preview only; Edit Clip updates the stored clip. Split lines turns a multi-line clip into one history row per line and leaves the original. A link, email, address, or date offers Open Link, Send Email, Open in Maps, or Add to Calendar. A browser selection kept with its page URL offers Paste as Markdown Link | — |
 | **Transforms** | HTML to Markdown, pretty JSON, unwrap lines, and strip tracking parameters. Line tools: uppercase, lowercase, title case, sort lines, drop duplicates, trim whitespace, and join with commas. Each copies a new version and leaves the stored clip alone | — |
 | **Multi-paste** | Several clips paste in the order they were copied, joined with a newline, a comma, or a separator you type. ⌘-click two text clips, then Diff, for a line comparison in the preview with Paste older / Paste newer before you paste either one | — |
 | **Reuse it** | Snippets live apart from history. Boards group them. Optional notes show under the title. Editing a snippet keeps the previous wording so you can restore it. `{{name}}` fields open a fill-in form before paste. Marked abbreviations expand while typing | — |
-| **Privacy** | App exclusions, Universal Clipboard toggle, secret skip, skip-our-own-copies (pasting from Stow does not re-ingest the same clip), titles-only while screen sharing or recording, optional Touch ID after idle, short-code expiry, ignore patterns, and large-copy cap (Settings → Trust), a menu-bar icon that shows pause, Mac data protection, separate text and image expiry, storage readout and trim | — |
+| **Privacy** | App exclusions, Universal Clipboard toggle, secret skip, skip-our-own-copies (pasting from Stow does not re-ingest the same clip), titles-only while screen sharing or recording, optional Touch ID after idle, short-code expiry, ignore patterns, and large-copy cap on by default (Settings → Trust), a menu-bar icon that shows pause, Mac data protection, separate text and image expiry, storage readout with OCR backlog and trim | — |
 | **Window** | Library window plus a quick panel, pin to keep it open while pasting, compact / comfortable / large rows, one undo toast, first-run splash, hideable shortcut footer. Context defaults open a board first and set plain/rich paste from the front app or Focus on/off. Optional selection chip (Settings → Window) offers plain copy and save-as-snippet without opening the panel. Desktop / Notification Center widget lists snippets (tap to copy) and can pause recording. VoiceOver names panel actions; Reduce Motion skips fades; the quick panel reopens on the display where you left it | — |
-| **Carry it** | Export and import a `.stowarchive` file you choose. Export can leave clips out; import can add new items only or replace everything. Opt-in encrypted sync through a folder you choose (history and snippets separately; secrets never sync). Shortcuts actions for latest clip, search, and save as snippet | — |
+| **Carry it** | Export and import a `.stowarchive` file you choose. Export can leave clips out, export a multi-selection, and always omits secret-looking clips; import can add new items only or replace everything. Opt-in encrypted sync through a folder you choose (history and snippets separately; secrets never sync; stale folder bookmarks refresh or ask you to choose again). Shortcuts actions for latest clip, search, and save as snippet | — |
 
 ### How the window should feel
 
@@ -133,7 +139,7 @@ Stow appears in the Dock and the menu bar. The default shortcut is **⌘⇧C**, 
 xcodebuild -project Stow.xcodeproj -scheme Stow -destination 'platform=macOS' -derivedDataPath build test
 ```
 
-Check a box in [`docs/clipboard-features.md`](./docs/clipboard-features.md) only after that behavior works, and update the Done counts plus the matching badge in this README.
+Check a box in [`docs/clipboard-features.md`](./docs/clipboard-features.md) only after that behavior works, and update the Done counts in that catalog and the Current status section above.
 
 ---
 
@@ -154,6 +160,9 @@ Specific, and current:
 | Doc | Role |
 | --- | --- |
 | [`docs/clipboard-features.md`](./docs/clipboard-features.md) | Feature spec and status tracker: Maccy behaviors, first version, later wave, further ideas |
+| [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md) | Agent instructions for the app (same content) |
+| [`brag-output/brag.mp4`](./brag-output/brag.mp4) | Launch video (preview GIF above links here) |
+| [`brag-output/share-copy.txt`](./brag-output/share-copy.txt) | Short share caption for the launch video |
 
 ---
 

@@ -4,6 +4,7 @@ struct BurstRowView: View {
     var burst: CopyBurst
     var theme: Theme
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isSelected: Bool {
         burst.clips.contains { model.selection.contains($0.id) }
@@ -68,20 +69,21 @@ struct BurstRowView: View {
                 .padding(.leading, 20)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 9)
         .padding(.vertical, model.preferences.rowDensity.verticalPadding)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(isSelected && !expanded ? theme.highlight : (hovered && !expanded ? theme.chip.opacity(0.85) : Color.clear))
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(isSelected && !expanded ? theme.highlight : (hovered && !expanded ? theme.chip.opacity(0.9) : Color.clear))
         )
         .overlay(alignment: .leading) {
-            if isSelected && !expanded {
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(theme.accent)
-                    .frame(width: 2)
-                    .padding(.vertical, model.preferences.rowDensity.verticalPadding)
-                    .padding(.leading, 3)
-            }
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(theme.accent)
+                .frame(width: 2.5)
+                .padding(.vertical, model.preferences.rowDensity.verticalPadding + 2)
+                .padding(.leading, 3)
+                .opacity(isSelected && !expanded ? 1 : 0)
+                .scaleEffect(y: isSelected && !expanded ? 1 : 0.65, anchor: .center)
+                .animation(reduceMotion ? nil : Theme.selectMotion, value: isSelected && !expanded)
         }
         .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .onHover { hovered = $0 }

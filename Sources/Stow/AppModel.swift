@@ -200,6 +200,8 @@ final class AppModel {
     var notePasteboardWrite: (@MainActor () -> Void)?
     var notice: Notice?
     private(set) var storageByteCount = 0
+    /// Distinct image hashes still waiting for on-device OCR.
+    private(set) var ocrPendingCount = 0
     private(set) var syncStatus: SyncStatus = .idle
     /// True while screen capture / share UI is detected; lists show titles only.
     private(set) var isPresenting = false
@@ -231,6 +233,11 @@ final class AppModel {
             self.suppressSyncPush = false
             self.scheduleOCRIndexing()
             self.syncEngine.noteLocalChange(preferences: self.preferences)
+        }
+        engine.onBookmarkRefreshed = { [weak self] bookmark, path in
+            guard let self else { return }
+            self.preferences.syncFolderBookmark = bookmark
+            self.preferences.syncFolderDisplayPath = path
         }
         store.applyDataProtection()
         refresh()
@@ -391,6 +398,7 @@ final class AppModel {
         snippets = (try? store.snippets()) ?? []
         collections = (try? store.collections()) ?? []
         storageByteCount = store.storageByteCount()
+        ocrPendingCount = (try? store.pendingOCRCount()) ?? 0
         if case .collection(let id) = collectionFilter, !collections.contains(where: { $0.id == id }) {
             collectionFilter = .all
         }
@@ -1649,7 +1657,7 @@ final class AppModel {
     func exportArchive() {
         let alert = NSAlert()
         alert.messageText = "Export Stow archive"
-        alert.informativeText = "Include every clip, or leave some out. Snippets and boards always export."
+        alert.informativeText = "Include every clip, or leave some out. Snippets and boards always export. Secret-looking clips are left out of the file."
         alert.alertStyle = .informational
         alert.addButton(withTitle: "Export All")
         alert.addButton(withTitle: "Choose Clips…")
@@ -1676,6 +1684,25 @@ final class AppModel {
     func confirmArchiveExportPicker(excludedContentHashes: Set<String>) {
         archiveExportPicker = nil
         finishExport(excludingContentHashes: excludedContentHashes)
+    }
+
+    /// Export the current multi-selection (history clips) as a `.stowarchive`.
+    var canExportSelection: Bool {
+        library == .history && !selection.isEmpty
+    }
+
+    func exportSelectedClips() {
+        guard library == .history else { return }
+        let hashes = Set(
+            allHistoryMembers
+                .filter { selection.contains($0.id) }
+                .map(\.contentHash)
+        )
+        guard !hashes.isEmpty else {
+            notify("Select clips to export", symbol: "square.and.arrow.up")
+            return
+        }
+        finishExport(includingContentHashes: hashes)
     }
 
     func importArchive() {
@@ -1741,7 +1768,10 @@ final class AppModel {
         }
     }
 
-    private func finishExport(excludingContentHashes: Set<String>) {
+    private func finishExport(
+        excludingContentHashes: Set<String> = [],
+        includingContentHashes: Set<String>? = nil
+    ) {
         let panel = NSSavePanel()
         panel.canCreateDirectories = true
         panel.isExtensionHidden = false
@@ -1752,17 +1782,22 @@ final class AppModel {
         }
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            let manifest = try LocalArchive.export(
-                from: store,
-                to: url,
-                excludingContentHashes: excludingContentHashes
-            )
-            let excluded = excludingContentHashes.isEmpty
-                ? nil
-                : "Left out \(excludingContentHashes.count) \(excludingContentHashes.count == 1 ? "clip" : "clips")"
+            var options = ArchiveExportOptions.default
+            options.excludingContentHashes = excludingContentHashes
+            options.includingContentHashes = includingContentHashes
+            options.excludeSecretClips = true
+            let manifest = try LocalArchive.export(from: store, to: url, options: options)
+            let detail: String?
+            if includingContentHashes != nil {
+                detail = "\(manifest.counts.clips) selected \(manifest.counts.clips == 1 ? "clip" : "clips") · \(manifest.counts.snippets) snippets"
+            } else if excludingContentHashes.isEmpty {
+                detail = "\(manifest.counts.clips) clips · \(manifest.counts.snippets) snippets"
+            } else {
+                detail = "Left out \(excludingContentHashes.count) \(excludingContentHashes.count == 1 ? "clip" : "clips")"
+            }
             notify(
                 "Exported archive",
-                detail: excluded ?? "\(manifest.counts.clips) clips · \(manifest.counts.snippets) snippets",
+                detail: detail,
                 symbol: "square.and.arrow.up"
             )
         } catch {
@@ -1803,10 +1838,12 @@ final class AppModel {
     }
 
     func setSyncPassphrase(_ passphrase: String) {
+        SyncKeychain.explainAccessIfNeeded()
         do {
             try SyncKeychain.savePassphrase(passphrase)
+            preferences.syncPassphraseConfigured = true
             syncEngine.apply(preferences: preferences)
-            notify("Sync passphrase saved", symbol: "key.fill")
+            notify("Sync passphrase saved in Keychain", detail: "Used only to encrypt Sync packages.", symbol: "key.fill")
         } catch {
             let message = (error as? SyncCryptoError)?.description
                 ?? "Couldn't save that passphrase"
@@ -1815,12 +1852,14 @@ final class AppModel {
     }
 
     func clearSyncPassphrase() {
+        SyncKeychain.explainAccessIfNeeded()
         SyncKeychain.clearPassphrase()
+        preferences.syncPassphraseConfigured = false
         if preferences.syncEnabled {
             preferences.syncEnabled = false
         }
         syncEngine.apply(preferences: preferences)
-        notify("Sync passphrase cleared", symbol: "key")
+        notify("Sync passphrase cleared", detail: "Keychain item removed. Sync stays off.", symbol: "key")
     }
 
     func syncNow() {
@@ -1940,9 +1979,13 @@ final class AppModel {
 
     private func indexPendingOCR() async {
         while !Task.isCancelled {
+            ocrPendingCount = (try? store.pendingOCRCount()) ?? 0
             let pending = (try? store.imageHashesNeedingOCR(limit: 8)) ?? []
-            guard !pending.isEmpty else { return }
-            var indexedAny = false
+            guard !pending.isEmpty else {
+                ocrPendingCount = 0
+                return
+            }
+            var updates: [String: String] = [:]
             for hash in pending {
                 if Task.isCancelled { return }
                 let url = store.url(forRelativePath: "images/\(hash).png")
@@ -1957,15 +2000,42 @@ final class AppModel {
                 }
                 do {
                     try store.updateOCRText(contentHash: hash, ocrText: recognized)
-                    indexedAny = true
+                    updates[hash] = recognized
                 } catch {
                     continue
                 }
             }
-            if indexedAny {
-                refresh()
-            }
+            guard !updates.isEmpty else { continue }
+            applyOCRUpdates(updates)
+            ocrPendingCount = (try? store.pendingOCRCount()) ?? 0
         }
+    }
+
+    /// Patch OCR onto in-memory history without a full store reload.
+    private func applyOCRUpdates(_ updates: [String: String]) {
+        var changed = false
+        for index in history.indices {
+            let hash = history[index].contentHash
+            guard let text = updates[hash] else { continue }
+            history[index].ocrText = text
+            changed = true
+        }
+        if changed, let selectedID,
+           let selected = history.first(where: { $0.id == selectedID }),
+           updates[selected.contentHash] != nil {
+            loadPreview()
+        }
+        if changed {
+            WidgetSnapshotPublisher.publish(from: self)
+        }
+    }
+
+    func updateSlotHotkey(index: Int, keyCode: UInt32, carbonModifiers: UInt32, label: String) {
+        guard let offset = slots.firstIndex(where: { $0.index == index }) else { return }
+        slots[offset].hotkeyKeyCode = keyCode
+        slots[offset].hotkeyCarbonModifiers = carbonModifiers
+        slots[offset].hotkeyLabel = label
+        notify("Slot \(index) shortcut updated", detail: label, symbol: "keyboard")
     }
 
     func performUndo() {

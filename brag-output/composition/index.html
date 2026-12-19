@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("assets/fonts/jetbrains-mono-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f0f1f4;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", -apple-system, "Helvetica Neue", system-ui, sans-serif;
+        color: #1c222c;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f0f1f4;
+      }
+
+      .bg-wash {
+        position: absolute;
+        inset: -10%;
+        background:
+          radial-gradient(ellipse 48% 42% at 8% 0%, rgba(46, 56, 71, 0.07), transparent 58%),
+          linear-gradient(135deg, rgba(184, 133, 77, 0.04), transparent 45%),
+          #f0f1f4;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.028;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        z-index: 1;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 2;
+        overflow: hidden;
+      }
+
+      .scene-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        padding: 56px 100px;
+        gap: 20px;
+        box-sizing: border-box;
+        text-align: center;
+      }
+
+      .headline {
+        font-size: 48px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: #1c222c;
+        max-width: 1300px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .subhead {
+        font-size: 28px;
+        font-weight: 500;
+        color: #6b7380;
+        max-width: 900px;
+        line-height: 1.35;
+        text-align: center;
+      }
+
+      .doc-field {
+        width: 820px;
+        text-align: left;
+        min-height: 88px;
+        padding: 26px 28px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(28, 34, 44, 0.07);
+        box-shadow: 0 18px 50px rgba(28, 34, 44, 0.08);
+        font-size: 28px;
+        color: #6b7380;
+      }
+      .caret {
+        display: inline-block;
+        width: 2px;
+        height: 28px;
+        background: #2e3847;
+        vertical-align: middle;
+        margin-left: 2px;
+      }
+
+      .keys {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .keycap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        height: 56px;
+        padding: 0 18px;
+        border-radius: 12px;
+        border: 1px solid rgba(28, 34, 44, 0.1);
+        background: linear-gradient(180deg, #ffffff, #eef0f4);
+        box-shadow:
+          0 5px 0 #d5d9e0,
+          0 10px 22px rgba(28, 34, 44, 0.1);
+        font-size: 20px;
+        font-weight: 700;
+        color: #1c222c;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        width: 1220px;
+        max-width: 1220px;
+        height: 520px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(28, 34, 44, 0.07);
+        box-shadow:
+          0 28px 70px rgba(28, 34, 44, 0.12),
+          0 0 0 1px rgba(46, 56, 71, 0.04);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px 12px;
+      }
+      .panel-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        flex-shrink: 0;
+      }
+      .brand-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: flex-start;
+      }
+      .panel-title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+        color: #1c222c;
+      }
+      .panel-sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: #6b7380;
+      }
+      .hotkey-chip {
+        font-size: 11px;
+        font-weight: 600;
+        color: #2e3847;
+        padding: 4px 8px;
+        border-radius: 7px;
+        background: rgba(46, 56, 71, 0.11);
+      }
+      .seg {
+        margin-left: auto;
+        display: inline-flex;
+        border: 1px solid rgba(28, 34, 44, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7380;
+      }
+      .seg span {
+        padding: 6px 12px;
+      }
+      .seg span.on {
+        background: rgba(46, 56, 71, 0.11);
+        color: #1c222c;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 18px 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.045);
+        color: #6b7380;
+        font-size: 16px;
+      }
+      .search-q {
+        color: #1c1917;
+        font-weight: 500;
+        min-height: 1.2em;
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        margin: 0 18px 10px;
+      }
+      .chip {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.045);
+        color: #6b7380;
+      }
+      .chip.on {
+        background: rgba(46, 56, 71, 0.11);
+        color: #1c222c;
+      }
+
+      .panel-body {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        border-top: 1px solid rgba(28, 34, 44, 0.07);
+      }
+      .list {
+        border-right: 1px solid rgba(28, 34, 44, 0.07);
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: rgba(240, 241, 244, 0.65);
+        overflow: hidden;
+        min-height: 0;
+      }
+      .clip-row {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 9px 12px 9px 14px;
+        border-radius: 11px;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+      .clip-row.selected {
+        background: rgba(46, 56, 71, 0.07);
+      }
+      .clip-row.selected::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 14px;
+        bottom: 14px;
+        width: 2.5px;
+        border-radius: 1.5px;
+        background: #2e3847;
+      }
+      .clip-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #1c222c;
+        font-weight: 500;
+      }
+      .type-mark {
+        width: 18px;
+        text-align: center;
+        font-size: 13px;
+        color: #2e3847;
+        opacity: 0.85;
+      }
+      .clip-meta {
+        padding-left: 26px;
+        font-size: 12px;
+        color: #6b7380;
+      }
+      .pin-dot {
+        color: #b8854d;
+        font-size: 11px;
+        margin-left: auto;
+      }
+
+      .preview {
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.42);
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .preview-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        text-transform: none;
+        color: #6b7380;
+      }
+      .preview-body {
+        flex: 1;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(28, 34, 44, 0.06);
+        padding: 20px 22px;
+        font-size: 22px;
+        line-height: 1.5;
+        color: #1c222c;
+        overflow: hidden;
+        white-space: pre-wrap;
+        text-align: left;
+      }
+      .preview-stats {
+        font-size: 13px;
+        color: #6b7380;
+        font-weight: 500;
+      }
+      .transforms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tbtn {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.045);
+        color: #2e3847;
+      }
+      .tbtn.on {
+        background: rgba(46, 56, 71, 0.14);
+        color: #1c222c;
+      }
+
+      .footer {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 18px;
+        background: #fafbfc;
+        border-top: 1px solid rgba(28, 34, 44, 0.07);
+        color: #6b7380;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .fk {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .fk kbd {
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.06);
+      }
+
+      .fill-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 8px 0;
+      }
+      .fill-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .fill-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #736b61;
+      }
+      .fill-input {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #f6f3ee;
+        border: 1px solid rgba(28, 25, 23, 0.1);
+        font-size: 18px;
+        color: #1c1917;
+      }
+
+      .dest-field {
+        width: 860px;
+        text-align: left;
+        min-height: 96px;
+        padding: 24px 26px;
+        border-radius: 16px;
+        background: rgba(255, 254, 251, 0.95);
+        border: 1px solid rgba(28, 25, 23, 0.08);
+        box-shadow: 0 16px 40px rgba(84, 69, 54, 0.1);
+        font-size: 26px;
+        color: #1c1917;
+        line-height: 1.4;
+      }
+      .privacy {
+        font-size: 28px;
+        font-weight: 600;
+        color: #2e3847;
+        text-align: center;
+      }
+      .privacy-sub {
+        font-size: 22px;
+        color: #6b7380;
+        text-align: center;
+      }
+      .privacy-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      .ppill {
+        font-size: 16px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: rgba(46, 56, 71, 0.08);
+        color: #2e3847;
+      }
+
+      .outro-wrap {
+        align-items: center;
+        text-align: center;
+        gap: 22px;
+      }
+      .outro-icon {
+        width: 168px;
+        height: 168px;
+        border-radius: 38px;
+        box-shadow: 0 24px 60px rgba(84, 69, 54, 0.22);
+      }
+      .outro-name {
+        font-size: 84px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .outro-tag {
+        font-size: 30px;
+        font-weight: 500;
+        color: #736b61;
+        max-width: 780px;
+      }
+      .credit {
+        margin-top: 8px;
+        font-size: 20px;
+        color: #676e7b;
+      }
+      .fill-label {
+        color: #6b7380;
+      }
+      .fill-input {
+        background: #f0f1f4 !important;
+        border-color: rgba(28, 34, 44, 0.1) !important;
+        color: #1c222c !important;
+      }
+      .dest-field {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border-color: rgba(28, 34, 44, 0.07) !important;
+        box-shadow: 0 16px 40px rgba(28, 34, 44, 0.08) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="bg-wash" id="bg-wash" data-layout-ignore></div>
+      <div class="grain" data-layout-ignore></div>
+
+      <!-- Scene 1: 0–2.8 -->
+      <div class="scene" id="scene-1" data-layout-allow-overflow>
+        <div class="scene-content">
+          <div class="headline" id="s1-head">You needed that paste.</div>
+          <div class="doc-field" id="s1-field">
+            <span>Start typing…</span><span class="caret" id="s1-caret" data-layout-ignore></span>
+          </div>
+          <div class="keys" id="s1-keys" data-layout-ignore>
+            <span class="keycap" id="s1-k1">⌘</span>
+            <span class="keycap" id="s1-k2">⇧</span>
+            <span class="keycap" id="s1-k3">C</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 2: panel -->
+      <div class="scene" id="scene-2" data-layout-allow-overflow>
+        <div class="scene-content" style="gap: 18px">
+          <div class="headline" id="s2-head">⌘⇧C. Everything you copied.</div>
+          <div class="panel" id="s2-panel" data-hold>
+            <div class="panel-header" data-layout-ignore>
+              <div class="panel-icon" style="background:url(assets/images/app-icon.png) center/cover"></div>
+              <div class="brand-stack">
+                <div class="panel-title">Stow</div>
+                <div class="panel-sub">Clipboard</div>
+              </div>
+              <div class="hotkey-chip">⌘⇧C</div>
+              <div class="seg"><span class="on">History</span><span>Snippets</span></div>
+            </div>
+            <div class="search" data-layout-ignore>
+              <span>⌕</span>
+              <span>Search, or type:image app:Safari url:github</span>
+            </div>
+            <div class="chips" data-layout-ignore>
+              <span class="chip on">All</span>
+              <span class="chip">Pinned</span>
+              <span class="chip">Frequent</span>
+              <span class="chip">Image</span>
+            </div>
+            <div class="panel-body" data-layout-ignore>
+              <div class="list">
+                <div class="clip-row selected" id="s2-r1">
+                  <div class="clip-main"><span class="type-mark">Aa</span> Meeting notes — ship the panel <span class="pin-dot">📌</span></div>
+                  <div class="clip-meta">Notes · Today</div>
+                </div>
+                <div class="clip-row" id="s2-r2">
+                  <div class="clip-main"><span class="type-mark">↗</span> https://example.com/notes</div>
+                  <div class="clip-meta">Safari · Today</div>
+                </div>
+                <div class="clip-row" id="s2-r3">
+                  <div class="clip-main"><span class="type-mark">{ }</span> {"status":"ready"}</div>
+                  <div class="clip-meta">Terminal · Today</div>
+                </div>
+                <div class="clip-row" id="s2-r4">
+                  <div class="clip-main"><span class="type-mark">■</span> #8FA3B8</div>
+                  <div class="clip-meta">Preview · Yesterday</div>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="preview-label" id="s2-plabel">Text</div>
+                <div class="preview-body" id="s2-preview">Meeting notes — ship the panel
+
+- Preview pane with full clip
+- ⌥↩ pastes back into the app
+- Pin what you reuse</div>
+                <div class="preview-stats" id="s2-stats" data-layout-ignore>98 characters · 18 words · 5 lines</div>
+              </div>
+            </div>
+            <div class="footer" data-layout-ignore>
+              <span class="fk"><kbd>⌥↩</kbd> Paste</span>
+              <span class="fk"><kbd>⇧⌥↩</kbd> Plain</span>
+              <span class="fk"><kbd>⌘⌥↩</kbd> Once</span>
+              <span class="fk"><kbd>↩</kbd> Copy</span>
+              <span class="fk"><kbd>⌘P</kbd> Pin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: search -->
+      <div class="scene" id="scene-3" data-layout-allow-overflow>
+        <div class="scene-content" style="gap: 18px">
+          <div class="headline" id="s3-head">Search. Preview. Paste.</div>
+          <div class="panel" id="s3-panel" data-hold>
+            <div class="panel-header" data-layout-ignore>
+              <div class="panel-icon" style="background:url(assets/images/app-icon.png) center/cover"></div>
+              <div class="brand-stack">
+                <div class="panel-title">Stow</div>
+                <div class="panel-sub">Clipboard</div>
+              </div>
+              <div class="hotkey-chip">⌘⇧C</div>
+              <div class="seg"><span class="on">History</span><span>Snippets</span></div>
+            </div>
+            <div class="search" data-layout-ignore>
+              <span>⌕</span>
+              <span class="search-q" id="s3-query"></span><span class="caret" id="s3-caret"></span>
+            </div>
+            <div class="panel-body" data-layout-ignore>
+              <div class="list">
+                <div class="clip-row" id="s3-r1">
+                  <div class="clip-main"><span class="type-mark">↗</span> https://example.com/notes</div>
+                  <div class="clip-meta">Safari · Today</div>
+                </div>
+                <div class="clip-row selected" id="s3-r2">
+                  <div class="clip-main"><span class="type-mark">↗</span> https://github.com/example/notes</div>
+                  <div class="clip-meta">Safari · Today</div>
+                </div>
+                <div class="clip-row" id="s3-r3">
+                  <div class="clip-main"><span class="type-mark">↗</span> https://example.com/docs</div>
+                  <div class="clip-meta">Arc · Yesterday</div>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="preview-label">Link</div>
+                <div class="preview-body mono" id="s3-preview">https://github.com/example/notes
+
+Open Link
+Paste as Markdown Link</div>
+                <div class="preview-stats" data-layout-ignore>Safari · Today</div>
+              </div>
+            </div>
+            <div class="footer" data-layout-ignore>
+              <span class="fk"><kbd>⌥↩</kbd> Paste</span>
+              <span class="fk"><kbd>⇧⌥↩</kbd> Plain</span>
+              <span class="fk"><kbd>↩</kbd> Copy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 4: transforms -->
+      <div class="scene" id="scene-4" data-layout-allow-overflow>
+        <div class="scene-content" style="gap: 18px">
+          <div class="headline" id="s4-head">Transform. Leave the original alone.</div>
+          <div class="panel" id="s4-panel" data-hold>
+            <div class="panel-header" data-layout-ignore>
+              <div class="panel-icon" style="background:url(assets/images/app-icon.png) center/cover"></div>
+              <div class="brand-stack">
+                <div class="panel-title">Stow</div>
+                <div class="panel-sub">Clipboard</div>
+              </div>
+              <div class="hotkey-chip">⌘⇧C</div>
+              <div class="seg"><span class="on">History</span><span>Snippets</span></div>
+            </div>
+            <div class="panel-body" data-layout-ignore>
+              <div class="list">
+                <div class="clip-row selected">
+                  <div class="clip-main"><span class="type-mark">{ }</span> {"status":"ready","ok":true}</div>
+                  <div class="clip-meta">Terminal · Today</div>
+                </div>
+                <div class="clip-row">
+                  <div class="clip-main"><span class="type-mark">Aa</span> &lt;p&gt;Hello&lt;/p&gt;</div>
+                  <div class="clip-meta">Safari · Today</div>
+                </div>
+                <div class="clip-row">
+                  <div class="clip-main"><span class="type-mark">↗</span> example.com?utm_source=x</div>
+                  <div class="clip-meta">Chrome · Yesterday</div>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="preview-label">Code · JSON</div>
+                <div class="transforms" id="s4-transforms" data-layout-ignore>
+                  <span class="tbtn on" id="s4-t1">Pretty JSON</span>
+                  <span class="tbtn" id="s4-t2">HTML → Markdown</span>
+                  <span class="tbtn" id="s4-t3">Strip tracking</span>
+                  <span class="tbtn" id="s4-t4">Unwrap lines</span>
+                </div>
+                <div class="preview-body mono" id="s4-preview">{
+  "status": "ready",
+  "ok": true
+}</div>
+              </div>
+            </div>
+            <div class="footer" data-layout-ignore>
+              <span class="fk"><kbd>⌥↩</kbd> Paste</span>
+              <span class="fk"><kbd>↩</kbd> Copy new version</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 5: snippets -->
+      <div class="scene" id="scene-5" data-layout-allow-overflow>
+        <div class="scene-content" style="gap: 18px">
+          <div class="headline" id="s5-head">Snippets. Fill in, then paste.</div>
+          <div class="panel" id="s5-panel" data-hold>
+            <div class="panel-header" data-layout-ignore>
+              <div class="panel-icon" style="background:url(assets/images/app-icon.png) center/cover"></div>
+              <div class="brand-stack">
+                <div class="panel-title">Stow</div>
+                <div class="panel-sub">Snippets</div>
+              </div>
+              <div class="hotkey-chip">⌘⇧C</div>
+              <div class="seg"><span>History</span><span class="on">Snippets</span></div>
+            </div>
+            <div class="chips" data-layout-ignore>
+              <span class="chip on">Support</span>
+              <span class="chip">Personal</span>
+              <span class="chip">Shipping</span>
+            </div>
+            <div class="panel-body" data-layout-ignore>
+              <div class="list">
+                <div class="clip-row selected" id="s5-r1">
+                  <div class="clip-main"><span class="type-mark">Aa</span> Follow-up email</div>
+                  <div class="clip-meta">board:Support · abbr:fu</div>
+                </div>
+                <div class="clip-row" id="s5-r2">
+                  <div class="clip-main"><span class="type-mark">Aa</span> Shipping address</div>
+                  <div class="clip-meta">board:Personal · abbr:addr</div>
+                </div>
+                <div class="clip-row" id="s5-r3">
+                  <div class="clip-main"><span class="type-mark">Aa</span> Status update</div>
+                  <div class="clip-meta">board:Shipping</div>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="preview-label">Fill-in template</div>
+                <div class="fill-form" id="s5-form">
+                  <div class="fill-row">
+                    <div class="fill-label">{{name}}</div>
+                    <div class="fill-input" id="s5-name-in">Alex</div>
+                  </div>
+                  <div class="fill-row">
+                    <div class="fill-label">{{ticket}}</div>
+                    <div class="fill-input" id="s5-ticket-in">#4821</div>
+                  </div>
+                </div>
+                <div class="preview-body" id="s5-preview" style="flex: 0 0 auto; min-height: 72px">
+                  Hi {{name}} — following up on {{ticket}}.
+                </div>
+              </div>
+            </div>
+            <div class="footer" data-layout-ignore>
+              <span class="fk"><kbd>⌥↩</kbd> Paste filled</span>
+              <span class="fk"><kbd>⎋</kbd> Cancel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 6: paste + privacy -->
+      <div class="scene" id="scene-6" data-layout-allow-overflow>
+        <div class="scene-content" style="gap: 22px">
+          <div class="headline" id="s6-head">Paste back. Keep moving.</div>
+          <div class="keys" id="s6-keys">
+            <span class="keycap" id="s6-k1">⌥</span>
+            <span class="keycap" id="s6-k2">↩</span>
+            <span class="subhead" style="margin-left: 8px">Paste</span>
+          </div>
+          <div class="dest-field" id="s6-dest">
+            <span id="s6-dest-text"></span><span class="caret" id="s6-caret" data-layout-ignore></span>
+          </div>
+          <div>
+            <div class="privacy" id="s6-privacy">Stays on this Mac.</div>
+            <div class="privacy-sub" id="s6-privacy-sub">No account. Sync only if you ask.</div>
+            <div class="privacy-pills" id="s6-pills" data-layout-ignore>
+              <span class="ppill">Secrets skipped</span>
+              <span class="ppill">Titles only while sharing</span>
+              <span class="ppill">Password managers ignored</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 7: outro -->
+      <div class="scene" id="scene-7">
+        <div class="scene-content outro-wrap">
+          <img
+            class="outro-icon"
+            id="s7-icon"
+            src="assets/images/app-icon.png"
+            alt="Stow"
+            width="168"
+            height="168"
+          />
+          <div class="outro-name" id="s7-name">Stow</div>
+          <div class="outro-tag" id="s7-tag">On-device clipboard history. Ready in a keystroke.</div>
+          <div class="credit" id="s7-credit">macOS · search · transforms · snippets · privacy</div>
+        </div>
+      </div>
+
+      <audio
+        id="music"
+        src="assets/music/happy-beats-business-moves-vol-11-by-ende-dot-app.mp3"
+        data-start="0"
+        data-duration="30"
+        data-track-index="2"
+        data-volume="0.3"
+        data-fade-out="3"
+      ></audio>
+      <audio id="sfx-keys" src="assets/sfx/interface/click_003.ogg" data-start="1.6" data-duration="0.01" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-panel" src="assets/sfx/impact/impactSoft_medium_001.ogg" data-start="3.0" data-duration="0.19" data-track-index="4" data-volume="0.42"></audio>
+      <audio id="sfx-row1" src="assets/sfx/interface/click_002.ogg" data-start="3.7" data-duration="0.01" data-track-index="5" data-volume="0.35"></audio>
+      <audio id="sfx-row2" src="assets/sfx/interface/click_005.ogg" data-start="4.23" data-duration="0.01" data-track-index="6" data-volume="0.32"></audio>
+      <audio id="sfx-type" src="assets/sfx/interface/click_002.ogg" data-start="7.9" data-duration="0.01" data-track-index="7" data-volume="0.28"></audio>
+      <audio id="sfx-filter" src="assets/sfx/ui/rollover2.ogg" data-start="8.5" data-duration="0.06" data-track-index="8" data-volume="0.35"></audio>
+      <audio id="sfx-xform" src="assets/sfx/impact/impactSoft_medium_004.ogg" data-start="12.7" data-duration="0.15" data-track-index="9" data-volume="0.38"></audio>
+      <audio id="sfx-snip" src="assets/sfx/ui/click2.ogg" data-start="17.0" data-duration="0.06" data-track-index="10" data-volume="0.35"></audio>
+      <audio id="sfx-paste" src="assets/sfx/impact/impactSoft_medium_001.ogg" data-start="22.0" data-duration="0.19" data-track-index="11" data-volume="0.4"></audio>
+      <audio id="sfx-logo" src="assets/sfx/interface/bong_001.ogg" data-start="26.5" data-duration="0.13" data-track-index="12" data-volume="0.48"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      gsap.set("#scene-2, #scene-3, #scene-4, #scene-5, #scene-6, #scene-7", {
+        opacity: 0,
+        x: 0,
+        y: 0,
+        filter: "none",
+      });
+      gsap.set("#scene-1", { opacity: 1, x: 0 });
+      gsap.set("#s3-r1, #s3-r2, #s3-r3", { opacity: 0 });
+      gsap.set("#s6-dest-text", { textContent: "" });
+      gsap.set("#s6-privacy, #s6-privacy-sub, #s6-pills", { opacity: 0 });
+      tl.to(
+        "#bg-wash",
+        {
+          scale: 1.03,
+          duration: 2.5,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: Math.max(0, Math.floor(30 / 2.5) - 1),
+        },
+        0,
+      );
+
+      tl.to("#s1-caret", { opacity: 0, duration: 0.35, ease: "steps(1)", repeat: 5, yoyo: true }, 0.2);
+      tl.from("#s1-field", { y: 28, opacity: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+      tl.from("#s1-keys", { y: 22, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.7);
+      // beat-locked: 1.60
+      tl.to(["#s1-k1", "#s1-k2", "#s1-k3"], { y: 4, scale: 0.96, duration: 0.1, ease: "power2.in", stagger: 0.04 }, 1.55);
+      tl.to(["#s1-k1", "#s1-k2", "#s1-k3"], { y: 0, scale: 1, duration: 0.14, ease: "power2.out", stagger: 0.04 }, 1.7);
+
+      // 1→2 @ 2.7
+      tl.to("#scene-1", { x: -1920, duration: 0.4, ease: "power3.inOut" }, 2.7);
+      tl.fromTo("#scene-2", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.inOut" }, 2.7);
+
+      tl.from("#s2-head", { y: 28, opacity: 0, duration: 0.45, ease: "power3.out" }, 3.0);
+      tl.from("#s2-panel", { y: 44, opacity: 0, scale: 0.96, duration: 0.55, ease: "power2.out" }, 3.1);
+      tl.from("#s2-r1", { x: -16, opacity: 0, duration: 0.28, ease: "power2.out" }, 3.7);
+      tl.from("#s2-r2", { x: -16, opacity: 0, duration: 0.28, ease: "power3.out" }, 4.23);
+      tl.from("#s2-r3", { x: -16, opacity: 0, duration: 0.28, ease: "expo.out" }, 4.75);
+      tl.from("#s2-r4", { x: -16, opacity: 0, duration: 0.26, ease: "power2.out" }, 5.28);
+      tl.from("#s2-preview", { opacity: 0, y: 12, duration: 0.4, ease: "power3.out" }, 4.1);
+      tl.call(function () {
+        document.getElementById("s2-r1").classList.remove("selected");
+        document.getElementById("s2-r2").classList.add("selected");
+        document.getElementById("s2-plabel").textContent = "Link";
+        document.getElementById("s2-preview").textContent =
+          "https://example.com/notes\n\nOpen Link\nPaste as Markdown Link";
+        document.getElementById("s2-stats").textContent = "Safari · Today";
+      }, [], 6.2);
+      tl.fromTo("#s2-preview", { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 6.2);
+
+      // 2→3 @ 7.3
+      tl.to("#scene-2", { x: -1920, duration: 0.4, ease: "power3.inOut" }, 7.3);
+      tl.fromTo("#scene-3", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.inOut" }, 7.3);
+
+      tl.from("#s3-head", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 7.65);
+      tl.from("#s3-panel", { y: 32, opacity: 0, scale: 0.97, duration: 0.45, ease: "expo.out" }, 7.75);
+      const query = "type:link";
+      for (let i = 0; i < query.length; i++) {
+        tl.call(
+          function (idx) {
+            document.getElementById("s3-query").textContent = query.slice(0, idx + 1);
+          },
+          [i],
+          7.95 + i * 0.06,
+        );
+      }
+      tl.to("#s3-r1", { opacity: 1, duration: 0.22, ease: "power2.out" }, 8.5);
+      tl.to("#s3-r2", { opacity: 1, duration: 0.22, ease: "power2.out" }, 8.7);
+      tl.to("#s3-r3", { opacity: 1, duration: 0.22, ease: "power2.out" }, 8.9);
+      tl.from("#s3-preview", { opacity: 0, y: 10, duration: 0.35, ease: "power3.out" }, 8.75);
+      tl.to("#s3-preview", { opacity: 0.85, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, 10.0);
+
+      // 3→4 @ 11.5
+      tl.to("#scene-3", { x: -1920, duration: 0.4, ease: "power3.inOut" }, 11.5);
+      tl.fromTo("#scene-4", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.inOut" }, 11.5);
+
+      tl.from("#s4-head", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 11.85);
+      tl.from("#s4-panel", { y: 36, opacity: 0, scale: 0.97, duration: 0.5, ease: "power2.out" }, 11.95);
+      // beat-locked ~12.65 — Pretty JSON already on; highlight then swap to strip tracking demo
+      tl.fromTo("#s4-t1", { scale: 0.96 }, { scale: 1, duration: 0.25, ease: "power2.out" }, 12.65);
+      tl.call(function () {
+        document.getElementById("s4-t1").classList.remove("on");
+        document.getElementById("s4-t3").classList.add("on");
+        document.getElementById("s4-preview").textContent = "https://example.com/docs";
+      }, [], 14.0);
+      tl.fromTo("#s4-preview", { opacity: 0.35 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 14.0);
+      tl.fromTo("#s4-t3", { scale: 0.96 }, { scale: 1, duration: 0.25, ease: "power2.out" }, 14.0);
+
+      // 4→5 @ 16.2
+      tl.to("#scene-4", { x: -1920, duration: 0.4, ease: "power3.inOut" }, 16.2);
+      tl.fromTo("#scene-5", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.inOut" }, 16.2);
+
+      tl.from("#s5-head", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 16.55);
+      tl.from("#s5-panel", { y: 36, opacity: 0, scale: 0.97, duration: 0.5, ease: "expo.out" }, 16.65);
+      tl.from("#s5-r1", { x: -14, opacity: 0, duration: 0.28, ease: "power2.out" }, 17.0);
+      tl.from("#s5-r2", { x: -14, opacity: 0, duration: 0.28, ease: "power3.out" }, 17.25);
+      tl.from("#s5-r3", { x: -14, opacity: 0, duration: 0.28, ease: "power2.out" }, 17.5);
+      tl.from("#s5-form", { y: 16, opacity: 0, duration: 0.4, ease: "power3.out" }, 17.4);
+      tl.call(function () {
+        document.getElementById("s5-preview").textContent = "Hi Alex — following up on #4821.";
+      }, [], 18.6);
+      tl.fromTo("#s5-preview", { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 18.6);
+      tl.to("#s5-name-in", { backgroundColor: "rgba(237,222,194,0.55)", duration: 0.3, yoyo: true, repeat: 1 }, 18.5);
+
+      // 5→6 @ 20.9
+      tl.to("#scene-5", { x: -1920, duration: 0.4, ease: "power3.inOut" }, 20.9);
+      tl.fromTo("#scene-6", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.inOut" }, 20.9);
+
+      tl.from("#s6-head", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 21.25);
+      tl.from("#s6-keys", { y: 18, opacity: 0, duration: 0.35, ease: "power2.out" }, 21.4);
+      tl.to(["#s6-k1", "#s6-k2"], { y: 4, scale: 0.96, duration: 0.1, ease: "power2.in" }, 21.85);
+      tl.to(["#s6-k1", "#s6-k2"], { y: 0, scale: 1, duration: 0.14, ease: "power2.out" }, 21.95);
+      tl.from("#s6-dest", { y: 22, opacity: 0, duration: 0.4, ease: "expo.out" }, 21.55);
+
+      const pasteText = "Hi Alex — following up on #4821.";
+      for (let i = 0; i < pasteText.length; i++) {
+        tl.call(
+          function (idx) {
+            document.getElementById("s6-dest-text").textContent = pasteText.slice(0, idx + 1);
+          },
+          [i],
+          22.05 + i * 0.025,
+        );
+      }
+      tl.fromTo("#s6-privacy", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 23.3);
+      tl.to("#s6-privacy-sub", { opacity: 1, duration: 0.3, ease: "power2.out" }, 23.55);
+      tl.to("#s6-pills", { opacity: 1, duration: 0.35, ease: "power2.out" }, 23.8);
+
+      // 6→7 @ 26.1
+      tl.to("#scene-6", { filter: "blur(10px)", scale: 1.03, opacity: 0, duration: 0.5, ease: "power2.inOut" }, 26.1);
+      tl.fromTo(
+        "#scene-7",
+        { filter: "blur(10px)", scale: 0.97, opacity: 0 },
+        { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.5, ease: "power2.inOut" },
+        26.2,
+      );
+
+      // beat-locked ~26.5
+      tl.from("#s7-icon", { scale: 0.85, opacity: 0, duration: 0.55, ease: "power3.out" }, 26.4);
+      tl.from("#s7-name", { y: 28, opacity: 0, duration: 0.5, ease: "expo.out" }, 26.6);
+      tl.from("#s7-tag", { y: 18, opacity: 0, duration: 0.45, ease: "power2.out" }, 26.85);
+      tl.from("#s7-credit", { opacity: 0, duration: 0.4, ease: "sine.out" }, 27.15);
+
+      tl.to(["#s7-icon", "#s7-name", "#s7-tag", "#s7-credit"], { opacity: 0, duration: 0.55, ease: "power1.inOut" }, 29.3);
+      tl.to("#bg-wash", { opacity: 0.55, duration: 0.55, ease: "power1.inOut" }, 29.3);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

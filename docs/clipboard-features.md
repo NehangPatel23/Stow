@@ -86,7 +86,7 @@ Green in the original catalog is the first version. Blue is the later wave. Thos
 | --- | --- |
 | Open | Stow is a Dock app and a menu-bar app. The menu bar opens recent clips; More clips… opens the library near the size of the screen. ⌘⇧C toggles a quick panel. Search is focused. Nothing is selected until you click a clip. |
 | Read | Each row shows a type mark, a preview, then the source app and time. Copies from the same app a few seconds apart collapse into one session row you can expand; Frequent and search leave them separate. The preview pane shows the whole clip, including images and readable rich text. Text clips and snippets show characters, words, and lines under the transforms row. A sum, currency amount, or simple unit conversion also shows its result; the stored clip stays unchanged. |
-| Act | Return copies. Option-Return pastes into the previous app. Shift-Option-Return pastes plain text. Command-Option-Return pastes once and restores the previous clipboard. The footer lists Paste, Plain, Once, Copy, Pin, and Delete. Right-click adds Edit for Paste, Edit Clip or Edit Snippet, Save as Snippet on history, Split lines, Line tools, and Delete. ⌘-click two text clips, then Diff, to compare them in the preview (Paste older / Paste newer, or the plain variants). When a browser kept the page URL, Paste as Markdown Link appears. When the clip is a link, email, address, or date, Open Link, Send Email, Open in Maps, or Add to Calendar appears in the preview and the menu. |
+| Act | Return copies. Option-Return pastes into the previous app. Shift-Option-Return pastes plain text. Command-Option-Return pastes once and restores the previous clipboard. The footer lists Paste, Plain, Once, Copy, Pin, and Delete. Right-click adds Edit for Paste, Edit Clip or Edit Snippet (with Restore Previous Wording when a prior draft exists), Save as Snippet on history, Split lines, Line tools, and Delete. ⌘-click two text clips, then Diff, to compare them in the preview (Paste older / Paste newer, or the plain variants). When a browser kept the page URL, Paste as Markdown Link appears. When the clip is a link, email, address, or date, Open Link, Send Email, Open in Maps, or Add to Calendar appears in the preview and the menu. While the screen is shared or recorded, titles stay visible and contents hide. |
 
 ## Build order
 
@@ -149,7 +149,7 @@ These wait until history, preview, and paste already feel better than Maccy. Che
 - [x] **Short-code expiry.** A copied six-digit code deletes itself after about a minute. You choose the pattern and the lifetime. Off by default in Settings → Trust; pins are kept.
 - [x] **Ignore patterns.** A list of patterns you write, such as one-time codes or tracking links, is never stored. Plain text, `*contains*`, or `/regex/` in Settings → Trust; empty by default; no Keep override.
 - [x] **Skip our own copies.** Pasting from this app does not create another history row of the same clip.
-- [x] **Large-copy cap.** A huge image or file is stored as a reference with a size warning, or skipped, so one copy cannot fill the disk. Off by default in Settings → Trust; choose the size limit and Skip vs Store a reference.
+- [x] **Large-copy cap.** A huge image or file is stored as a reference with a size warning, or skipped, so one copy cannot fill the disk. On by default in Settings → Trust; choose the size limit and Skip vs Store a reference.
 
 </details>
 

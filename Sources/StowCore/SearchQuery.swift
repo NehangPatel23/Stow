@@ -4,6 +4,10 @@ struct SearchQuery: Equatable, Sendable {
     var terms: [String]
     var kind: ClipKind?
     var app: String?
+    /// Exact or substring match on source bundle ID only (`bundle:`).
+    var bundleID: String?
+    /// Substring match on kept page URL (`url:` / `page:`).
+    var pageURL: String?
     var bucket: TimeBucket?
     var pinnedOnly: Bool
     var collection: String?
@@ -15,6 +19,8 @@ struct SearchQuery: Equatable, Sendable {
         terms: [],
         kind: nil,
         app: nil,
+        bundleID: nil,
+        pageURL: nil,
         bucket: nil,
         pinnedOnly: false,
         collection: nil,
@@ -46,6 +52,10 @@ struct SearchQuery: Equatable, Sendable {
                 }
             case "app", "fromapp":
                 query.app = value
+            case "bundle":
+                query.bundleID = value
+            case "url", "page":
+                query.pageURL = value
             case "from":
                 if let bucket = TimeBucket.fromSearchToken(value) {
                     query.bucket = bucket
@@ -97,11 +107,20 @@ struct SearchQuery: Equatable, Sendable {
             let haystack = (clip.sourceAppName + " " + clip.sourceBundleID).lowercased()
             if !haystack.contains(app.lowercased()) { return false }
         }
+        if let bundleID {
+            if !clip.sourceBundleID.lowercased().contains(bundleID.lowercased()) { return false }
+        }
+        if let pageURL {
+            guard let kept = clip.pageURL?.lowercased(), kept.contains(pageURL.lowercased()) else {
+                return false
+            }
+        }
         let searchable = [
             clip.preview,
             clip.text ?? "",
             clip.ocrText ?? "",
             clip.sourceAppName,
+            clip.pageURL ?? "",
         ].joined(separator: "\n").lowercased()
         return terms.allSatisfy { searchable.contains($0.lowercased()) }
     }
@@ -109,7 +128,7 @@ struct SearchQuery: Equatable, Sendable {
     func matches(_ snippet: Snippet, collectionName: ((UUID) -> String?)? = nil) -> Bool {
         guard !impossible else { return false }
         if pinnedOnly && !snippet.pinned { return false }
-        if bucket != nil || app != nil { return false }
+        if bucket != nil || app != nil || bundleID != nil || pageURL != nil { return false }
         if let kind, snippet.kind != kind { return false }
         if let abbreviation {
             guard let marked = snippet.normalizedAbbreviation,

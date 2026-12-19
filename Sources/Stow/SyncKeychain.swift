@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Security
 
@@ -5,6 +6,53 @@ import Security
 enum SyncKeychain {
     private static let service = "com.nehangpatel.Stow.sync"
     private static let account = "passphrase"
+
+    /// Shown in the macOS Keychain access dialog as the item name.
+    static let itemLabel = "Stow sync passphrase"
+
+    /// Short Keychain Access / dialog description.
+    static let itemDescription = "Encrypts optional folder sync packages"
+
+    /// Longer note stored on the Keychain item (visible in Keychain Access).
+    static let itemComment = """
+    Used only for Stow’s optional folder sync. Allow lets Stow encrypt and decrypt \
+    history and snippets you chose to sync. Deny leaves local clipboard history alone; \
+    Sync stays unavailable until you Allow or save the passphrase again. Ordinary copies \
+    never use this item. Secrets never sync.
+    """
+
+    static let accessExplanationTitle = "Stow uses Keychain for Sync"
+
+    static let accessExplanationBody = """
+    macOS may ask whether Stow can use an item in your Keychain.
+
+    Why it’s needed
+    Stow keeps the Sync passphrase in the Keychain instead of plain preferences. That passphrase encrypts packages in the folder you chose for Sync.
+
+    If you Allow
+    Stow can read or save that passphrase so Sync can encrypt and decrypt history and snippets you turned on. Clipboard history on this Mac stays local unless Sync is enabled.
+
+    If you Deny
+    Everyday clipboard history, snippets, and pasting keep working. Sync cannot run until you Allow, or clear and save the passphrase again in Settings → Sync.
+
+    Stow does not put ordinary copies in the Keychain. Secret-like clips never sync.
+    """
+
+    @MainActor
+    private static var didExplainAccessThisLaunch = false
+
+    /// Explain before a Keychain read/write that may show the system access dialog.
+    @MainActor
+    static func explainAccessIfNeeded() {
+        guard !didExplainAccessThisLaunch else { return }
+        didExplainAccessThisLaunch = true
+        let alert = NSAlert()
+        alert.messageText = accessExplanationTitle
+        alert.informativeText = accessExplanationBody
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "Continue")
+        alert.runModal()
+    }
 
     static func loadPassphrase() -> String? {
         let query: [String: Any] = [
@@ -41,6 +89,9 @@ enum SyncKeychain {
 
         var add = base
         add[kSecValueData as String] = data
+        add[kSecAttrLabel as String] = itemLabel
+        add[kSecAttrDescription as String] = itemDescription
+        add[kSecAttrComment as String] = itemComment
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         let status = SecItemAdd(add as CFDictionary, nil)
         guard status == errSecSuccess else {
@@ -57,6 +108,7 @@ enum SyncKeychain {
         SecItemDelete(query as CFDictionary)
     }
 
+    /// Prefer Preferences.syncPassphraseConfigured so Settings/launch do not probe Keychain.
     static var hasPassphrase: Bool {
         loadPassphrase() != nil
     }

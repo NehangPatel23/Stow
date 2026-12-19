@@ -46,6 +46,8 @@ struct Preferences: Codable, Equatable, Sendable {
     var syncFolderBookmark: Data? = nil
     /// Display path shown in Settings (bookmark is the source of truth).
     var syncFolderDisplayPath: String? = nil
+    /// Passphrase was saved to Keychain. Avoids probing Keychain just to enable the Sync toggle.
+    var syncPassphraseConfigured: Bool = false
     /// When off, copies arriving via Universal Clipboard (iPhone / iPad) are not recorded.
     var includeUniversalClipboard: Bool = true
     /// Front app can open a board first and choose plain vs rich paste.
@@ -68,7 +70,8 @@ struct Preferences: Codable, Equatable, Sendable {
     /// User patterns that never enter history (literal / `*contains*` / `/regex/`). Empty by default.
     var ignorePatterns: [String] = []
     /// Cap how large a single copy can be before skip or reference-only storage.
-    var largeCopyCapEnabled: Bool = false
+    /// On by default so one huge paste cannot fill the disk; Skip vs reference stays under Settings → Trust.
+    var largeCopyCapEnabled: Bool = true
     /// One of LargeCopyPolicy.maxByteChoices.
     var largeCopyMaxBytes: Int = LargeCopyPolicy.defaultMaxBytes
     var largeCopyMode: LargeCopyMode = .reference
@@ -82,6 +85,7 @@ struct Preferences: Codable, Equatable, Sendable {
         case textRetentionDays, imageRetentionDays, abbreviationExpansionEnabled
         case hotkeyKeyCode, hotkeyCarbonModifiers, hotkeyLabel
         case syncEnabled, syncHistory, syncSnippets, syncFolderBookmark, syncFolderDisplayPath
+        case syncPassphraseConfigured
         case includeUniversalClipboard
         case perAppContextRules, focusOnDefaults, focusOffDefaults, selectionChipEnabled
         case touchIDAfterIdleEnabled, idleLockMinutes
@@ -135,6 +139,12 @@ struct Preferences: Codable, Equatable, Sendable {
         syncSnippets = try container.decodeIfPresent(Bool.self, forKey: .syncSnippets) ?? true
         syncFolderBookmark = try container.decodeIfPresent(Data.self, forKey: .syncFolderBookmark)
         syncFolderDisplayPath = try container.decodeIfPresent(String.self, forKey: .syncFolderDisplayPath)
+        // Legacy: Sync was already on, so a passphrase must have been saved — do not probe Keychain here.
+        if let configured = try container.decodeIfPresent(Bool.self, forKey: .syncPassphraseConfigured) {
+            syncPassphraseConfigured = configured
+        } else {
+            syncPassphraseConfigured = syncEnabled && syncFolderBookmark != nil
+        }
         includeUniversalClipboard = try container.decodeIfPresent(Bool.self, forKey: .includeUniversalClipboard) ?? true
         perAppContextRules = try container.decodeIfPresent([PerAppContextRule].self, forKey: .perAppContextRules) ?? []
         focusOnDefaults = try container.decodeIfPresent(FocusContextDefaults.self, forKey: .focusOnDefaults) ?? FocusContextDefaults()
@@ -151,7 +161,7 @@ struct Preferences: Codable, Equatable, Sendable {
                 ?? ShortCodePolicy.defaultLifetimeSeconds
         )
         ignorePatterns = try container.decodeIfPresent([String].self, forKey: .ignorePatterns) ?? []
-        largeCopyCapEnabled = try container.decodeIfPresent(Bool.self, forKey: .largeCopyCapEnabled) ?? false
+        largeCopyCapEnabled = try container.decodeIfPresent(Bool.self, forKey: .largeCopyCapEnabled) ?? true
         largeCopyMaxBytes = LargeCopyPolicy.normalizedMaxBytes(
             try container.decodeIfPresent(Int.self, forKey: .largeCopyMaxBytes)
                 ?? LargeCopyPolicy.defaultMaxBytes
@@ -169,7 +179,7 @@ struct Preferences: Codable, Equatable, Sendable {
     }
 
     var canEnableSync: Bool {
-        syncFolderBookmark != nil && SyncKeychain.hasPassphrase
+        syncFolderBookmark != nil && syncPassphraseConfigured
     }
 
     static func load(defaults: UserDefaults = .standard) -> Preferences {

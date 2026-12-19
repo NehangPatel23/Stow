@@ -108,7 +108,7 @@ struct LaunchRootView: View {
     var body: some View {
         let theme = Theme(scheme: scheme)
         ZStack {
-            theme.background
+            theme.atmosphere
             switch state.phase {
             case .splash:
                 SplashView(theme: theme)
@@ -121,7 +121,7 @@ struct LaunchRootView: View {
                     ))
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.86), value: state.phase)
+        .animation(Theme.toastMotion, value: state.phase)
     }
 }
 
@@ -137,18 +137,19 @@ private struct SplashView: View {
                 .opacity(appear ? 1 : 0)
             VStack(spacing: 4) {
                 Text("Stow")
-                    .font(.system(size: 28, weight: .semibold, design: .rounded))
+                    .font(theme.brandFont(size: 28))
+                    .tracking(-0.4)
                 Text("History stays on this Mac.")
-                    .font(.system(size: 13))
+                    .font(theme.bodyFont(size: 13))
                     .foregroundStyle(theme.secondary)
             }
             .opacity(appear ? 1 : 0)
             .offset(y: appear ? 0 : 8)
-            Capsule()
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(theme.chip)
                 .frame(width: 120, height: 4)
                 .overlay(alignment: .leading) {
-                    Capsule()
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(theme.accent)
                         .frame(width: 120 * progress, height: 4)
                 }
@@ -190,13 +191,13 @@ private struct OnboardingView: View {
                     ))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .animation(.spring(response: 0.4, dampingFraction: 0.86), value: step)
+            .animation(Theme.panelMotion, value: step)
             HStack(spacing: 6) {
                 ForEach(pages.indices, id: \.self) { index in
-                    Capsule()
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(index == step ? theme.accent : theme.chip)
                         .frame(width: index == step ? 18 : 6, height: 6)
-                        .animation(.snappy(duration: 0.2), value: step)
+                        .animation(Theme.selectMotion, value: step)
                 }
             }
             .padding(.bottom, 16)
@@ -236,12 +237,17 @@ private struct OnboardingView: View {
             OnboardingPage(
                 symbol: "keyboard",
                 title: "Open it with \(model.activeHotkeyLabel).",
-                message: "The shortcut works from any app. Stow opens just large enough for the clips you have, beside the pointer."
+                message: "The menu bar shows recent clips. The shortcut opens the quick panel beside the pointer. More clips… opens the full library."
             ),
             OnboardingPage(
                 symbol: "return",
                 title: "Return copies. Option-Return pastes.",
-                message: "Paste goes back into the app you were using. Shift-Option-Return pastes plain text, which is what terminals and editors want."
+                message: "Paste goes back into the app you were using. Shift-Option-Return pastes plain text. Snippets and named slots (⌃⌥1–5) stay useful after you clear history."
+            ),
+            OnboardingPage(
+                symbol: "slider.horizontal.3",
+                title: "Settings when you need them.",
+                message: "Trust covers Touch ID, short-code expiry, ignore patterns, and large copies — all optional. Storage can expire old clips. Folder sync stays off until you choose a folder and passphrase."
             ),
             OnboardingPage(
                 symbol: "hand.raised",
@@ -259,7 +265,8 @@ private struct OnboardingView: View {
                 .frame(width: 40, height: 40)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(theme.chipActive))
             Text(page.title)
-                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .font(theme.brandFont(size: 26))
+                .tracking(-0.3)
                 .fixedSize(horizontal: false, vertical: true)
             Text(page.message)
                 .font(.system(size: 14))

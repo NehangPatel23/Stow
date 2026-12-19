@@ -26,7 +26,7 @@ struct SettingsPage: View {
                 .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.notice?.id)
+        .animation(reduceMotion ? nil : Theme.toastMotion, value: model.notice?.id)
     }
 
     private func settingsChrome(_ theme: Theme) -> some View {
@@ -38,18 +38,22 @@ struct SettingsPage: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(theme.accent)
                     .frame(width: 30, height: 30)
-                    .background(Circle().fill(theme.chip))
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(theme.chip)
+                    )
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.cancelAction)
             .help("Back")
             .accessibilityLabel("Back")
 
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Settings")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(theme.brandFont(size: 18))
+                    .tracking(-0.2)
                 Text("Shortcut, storage, sync, privacy, and how the window behaves.")
-                    .font(.system(size: 12))
+                    .font(theme.bodyFont(size: 12))
                     .foregroundStyle(theme.secondary)
             }
             Spacer()
@@ -61,27 +65,8 @@ struct SettingsPage: View {
     }
 
     private func settingsAtmosphere(_ theme: Theme) -> some View {
-        ZStack {
-            theme.background
-            RadialGradient(
-                colors: [
-                    theme.accent.opacity(scheme == .dark ? 0.10 : 0.08),
-                    .clear,
-                ],
-                center: .topTrailing,
-                startRadius: 20,
-                endRadius: 420
-            )
-            LinearGradient(
-                colors: [
-                    theme.pin.opacity(scheme == .dark ? 0.08 : 0.05),
-                    .clear,
-                ],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        }
-        .ignoresSafeArea()
+        theme.atmosphere
+            .ignoresSafeArea()
     }
 }
 
@@ -91,9 +76,10 @@ struct SettingsView: View {
     @State private var ignoredType = ""
     @State private var ignorePatternDraft = ""
     @State private var recording = false
+    @State private var recordingSlotIndex: Int? = nil
     @State private var syncPassphrase = ""
     @State private var showSyncPassphrase = false
-    @State private var passphraseSaved = SyncKeychain.hasPassphrase
+    @State private var passphraseSaved = false
     @FocusState private var ignoredFocused: Bool
     @FocusState private var ignorePatternFocused: Bool
 
@@ -140,10 +126,36 @@ struct SettingsView: View {
             .background(ClearScrollBackground())
         }
         .scrollContentBackground(.hidden)
-        .background(ShortcutRecorder(isRecording: $recording) { event in
-            apply(event)
-        })
-        .onDisappear { HotkeyController.passThrough = false }
+        .background(
+            ShortcutRecorder(
+                isRecording: Binding(
+                    get: { recording || recordingSlotIndex != nil },
+                    set: { active in
+                        if !active {
+                            recording = false
+                            recordingSlotIndex = nil
+                        }
+                    }
+                )
+            ) { event in
+                if let index = recordingSlotIndex {
+                    applySlot(event, index: index)
+                } else {
+                    apply(event)
+                }
+            }
+        )
+        .onAppear {
+            passphraseSaved = model.preferences.syncPassphraseConfigured
+        }
+        .onChange(of: model.preferences.syncPassphraseConfigured) { _, configured in
+            passphraseSaved = configured
+        }
+        .onDisappear {
+            HotkeyController.passThrough = false
+            recording = false
+            recordingSlotIndex = nil
+        }
     }
 
     private func shortcutSection(_ theme: Theme) -> some View {
@@ -179,10 +191,10 @@ struct SettingsView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
                     .background(
-                        Capsule().fill(recording ? theme.chipActive : theme.keycap)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous).fill(recording ? theme.chipActive : theme.keycap)
                     )
                     .overlay(
-                        Capsule().strokeBorder(theme.separator)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(theme.separator)
                     )
                 }
                 .buttonStyle(.plain)
@@ -507,7 +519,7 @@ struct SettingsView: View {
     private func slotsSection(_ theme: Theme) -> some View {
         settingsSection(
             title: "Named slots",
-            detail: "Fixed registers that keep a clip until you replace them. Paste with Control-Option and the slot number while the panel stays closed.",
+            detail: "Fixed registers that keep a clip until you replace them. Click a shortcut to record a new one. Escape cancels.",
             symbol: "rectangle.stack",
             theme: theme
         ) {
@@ -529,14 +541,28 @@ struct SettingsView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 12)
-                        Text(slot.hotkeyLabel)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
+                        Button {
+                            recording = false
+                            recordingSlotIndex = recordingSlotIndex == slot.index ? nil : slot.index
+                        } label: {
+                            HStack(spacing: 6) {
+                                if recordingSlotIndex == slot.index {
+                                    Circle()
+                                        .fill(Color.red.opacity(0.85))
+                                        .frame(width: 7, height: 7)
+                                }
+                                Text(recordingSlotIndex == slot.index ? "Press keys" : slot.hotkeyLabel)
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .monospacedDigit()
+                            }
                             .foregroundStyle(theme.accent)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(theme.keycap))
-                            .overlay(Capsule().strokeBorder(theme.separator))
+                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(recordingSlotIndex == slot.index ? theme.chipActive : theme.keycap))
+                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(theme.separator))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Shortcut for \(slot.name)")
                         if !slot.isEmpty {
                             Button("Clear") {
                                 model.clearSlot(slot.index)
@@ -597,9 +623,38 @@ struct SettingsView: View {
                         .foregroundStyle(theme.accent)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(Capsule().fill(theme.chipActive))
+                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chipActive))
                 }
                 .padding(.vertical, 12)
+
+                if model.ocrPendingCount > 0 {
+                    settingsDivider(theme)
+                    HStack(alignment: .center, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Indexing screenshots")
+                                .font(.system(size: 13, weight: .medium))
+                            Text(
+                                model.ocrPendingCount == 1
+                                    ? "One image is waiting for on-device OCR."
+                                    : "\(model.ocrPendingCount) images are waiting for on-device OCR."
+                            )
+                            .font(.system(size: 11))
+                            .foregroundStyle(theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 12)
+                        Text("\(model.ocrPendingCount)")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.secondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
+                    }
+                    .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Indexing \(model.ocrPendingCount) screenshots")
+                }
 
                 settingsDivider(theme)
 
@@ -631,7 +686,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Trim storage")
                             .font(.system(size: 13, weight: .medium))
-                        Text("Drop expired clips, remove leftover image files, and compact the database. Pins and snippets stay.")
+                        Text("Drop expired clips, remove leftover image files, and compact the database. Pins and snippets stay. A toast shows how much space came back.")
                             .font(.system(size: 11))
                             .foregroundStyle(theme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -645,9 +700,10 @@ struct SettingsView: View {
                             .foregroundStyle(theme.accent)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(theme.chip))
+                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Trim storage now")
                 }
                 .padding(.vertical, 12)
 
@@ -672,7 +728,7 @@ struct SettingsView: View {
                                 .foregroundStyle(theme.accent)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         Button {
@@ -683,7 +739,7 @@ struct SettingsView: View {
                                 .foregroundStyle(theme.accent)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                     }
@@ -699,7 +755,7 @@ struct SettingsView: View {
         let passphraseReady = !syncPassphrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return settingsSection(
             title: "Sync",
-            detail: "Off by default. Encrypted packages go in a folder you choose — often one in iCloud Drive. Secrets never sync.",
+            detail: "Off by default. Encrypted packages go in a folder you choose — often one in iCloud Drive. The passphrase lives in Keychain so Sync can encrypt those packages. Secrets never sync.",
             symbol: "arrow.triangle.2.circlepath",
             theme: theme
         ) {
@@ -725,12 +781,16 @@ struct SettingsView: View {
                 settingsRow(isActive: true, theme: theme) {
                     settingsLabel(
                         title: "Sync folder",
-                        detail: model.preferences.syncFolderDisplayPath ?? "No folder chosen yet.",
+                        detail: syncFolderDetail,
                         theme: theme
                     )
                 } trailing: {
                     HStack(spacing: 8) {
-                        settingsCapsuleButton("Choose…", accent: true, theme: theme) {
+                        settingsCapsuleButton(
+                            syncFolderNeedsRepick ? "Choose again…" : "Choose…",
+                            accent: true,
+                            theme: theme
+                        ) {
                             model.chooseSyncFolder()
                         }
                         if model.preferences.syncFolderBookmark != nil {
@@ -747,8 +807,8 @@ struct SettingsView: View {
                     settingsLabel(
                         title: "Passphrase",
                         detail: passphraseSaved
-                            ? "Saved on this Mac. Use the same passphrase on your other Macs."
-                            : "Required on every Mac that shares the folder.",
+                            ? "In Keychain on this Mac. Same phrase on every Mac that shares the folder. macOS may ask before Stow reads it."
+                            : "Saved in Keychain (not preferences). Encrypts Sync packages only — not ordinary clipboard history.",
                         theme: theme
                     )
                 } trailing: {
@@ -785,17 +845,14 @@ struct SettingsView: View {
                             isEnabled: passphraseReady,
                             theme: theme
                         ) {
-                            model.setSyncPassphrase(syncPassphrase)
-                            syncPassphrase = ""
-                            showSyncPassphrase = false
-                            passphraseSaved = SyncKeychain.hasPassphrase
+                            confirmKeychainPassphraseSave()
                         }
                         if passphraseSaved {
                             settingsCapsuleButton("Clear", accent: false, theme: theme) {
                                 model.clearSyncPassphrase()
                                 syncPassphrase = ""
                                 showSyncPassphrase = false
-                                passphraseSaved = SyncKeychain.hasPassphrase
+                                passphraseSaved = model.preferences.syncPassphraseConfigured
                             }
                         }
                     }
@@ -905,6 +962,21 @@ struct SettingsView: View {
         .multilineTextAlignment(.leading)
     }
 
+    private func confirmKeychainPassphraseSave() {
+        let alert = NSAlert()
+        alert.messageText = SyncKeychain.accessExplanationTitle
+        alert.informativeText = SyncKeychain.accessExplanationBody
+            + "\n\nContinue saves the passphrase to Keychain. macOS may ask once more to allow Stow."
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "Save in Keychain")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        model.setSyncPassphrase(syncPassphrase)
+        syncPassphrase = ""
+        showSyncPassphrase = false
+        passphraseSaved = model.preferences.syncPassphraseConfigured
+    }
+
     private func settingsCapsuleButton(
         _ title: String,
         accent: Bool,
@@ -918,7 +990,7 @@ struct SettingsView: View {
                 .foregroundStyle(accent ? theme.accent : theme.secondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Capsule().fill(theme.chip))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -960,7 +1032,7 @@ struct SettingsView: View {
                 .foregroundStyle(theme.accent)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Capsule().fill(theme.chip))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chip))
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -1088,7 +1160,7 @@ struct SettingsView: View {
                                 .foregroundStyle(theme.accent)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Capsule().fill(theme.chipActive))
+                                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chipActive))
                             }
                         }
                     }
@@ -1314,7 +1386,7 @@ struct SettingsView: View {
                         .foregroundStyle(theme.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(theme.chipActive))
+                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(theme.chipActive))
                     }
                 }
             }
@@ -1464,7 +1536,7 @@ struct SettingsView: View {
             .padding(.horizontal, 11)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .background(theme.chip, in: Capsule())
+            .background(theme.chip, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -1487,11 +1559,27 @@ struct SettingsView: View {
         ignoredType = ""
     }
 
+    private var syncFolderNeedsRepick: Bool {
+        if case .error(let message) = model.syncStatus {
+            return message.localizedCaseInsensitiveContains("choose")
+                && message.localizedCaseInsensitiveContains("folder")
+        }
+        return false
+    }
+
+    private var syncFolderDetail: String {
+        if syncFolderNeedsRepick {
+            return "macOS needs you to pick the folder again so Stow can keep accessing it."
+        }
+        return model.preferences.syncFolderDisplayPath ?? "No folder chosen yet."
+    }
+
     private func apply(_ event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.command) || flags.contains(.option) || flags.contains(.control) else { return }
         if event.keyCode == KeyCode.escape {
             recording = false
+            recordingSlotIndex = nil
             return
         }
         let modifiers = HotkeyController.carbonModifiers(from: flags)
@@ -1507,6 +1595,28 @@ struct SettingsView: View {
         model.preferences = updated
         model.activeHotkeyLabel = label
         recording = false
+    }
+
+    private func applySlot(_ event: NSEvent, index: Int) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.keyCode == KeyCode.escape {
+            recordingSlotIndex = nil
+            return
+        }
+        guard flags.contains(.command) || flags.contains(.option) || flags.contains(.control) else { return }
+        let modifiers = HotkeyController.carbonModifiers(from: flags)
+        let label = HotkeyController.label(
+            keyCode: event.keyCode,
+            flags: flags,
+            characters: event.charactersIgnoringModifiers
+        )
+        model.updateSlotHotkey(
+            index: index,
+            keyCode: UInt32(event.keyCode),
+            carbonModifiers: modifiers,
+            label: label
+        )
+        recordingSlotIndex = nil
     }
 }
 

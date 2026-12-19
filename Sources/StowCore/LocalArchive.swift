@@ -54,6 +54,8 @@ struct ArchiveExportOptions: Equatable, Sendable {
     var includeHistory: Bool = true
     var includeSnippets: Bool = true
     var excludingContentHashes: Set<String> = []
+    /// When non-empty, only these history hashes export (still subject to excluding / secrets).
+    var includingContentHashes: Set<String>? = nil
     /// Drop clips whose text still matches SecretDetector, even if kept locally.
     var excludeSecretClips: Bool = false
 
@@ -86,6 +88,10 @@ enum LocalArchive {
         let clips: [Clip]
         if options.includeHistory {
             clips = try store.allClips().filter { clip in
+                if let including = options.includingContentHashes,
+                   !including.contains(clip.contentHash) {
+                    return false
+                }
                 if options.excludingContentHashes.contains(clip.contentHash) { return false }
                 if options.excludeSecretClips,
                    let text = clip.text,

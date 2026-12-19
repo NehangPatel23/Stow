@@ -5,6 +5,7 @@ struct PreviewPaneView: View {
     @Bindable var model: AppModel
     var theme: Theme
     @FocusState private var draftFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -14,55 +15,77 @@ struct PreviewPaneView: View {
                 ClipDiffPreviewView(session: session, theme: theme)
             } else if model.library == .snippets, let snippet = model.selectedSnippet() {
                 snippetPreview(snippet)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: 6)),
+                        removal: .opacity
+                    ))
             } else if let clip = model.preview {
                 clipPreview(clip)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: 6)),
+                        removal: .opacity
+                    ))
             } else {
-                VStack(spacing: 12) {
-                    Image(systemName: "rectangle.and.text.magnifyingglass")
-                        .font(.system(size: 26, weight: .medium))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 52, height: 52)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.chip))
-                    Text("Select a clip")
-                        .font(.system(size: 16, weight: .semibold))
-                    Text("The full text, image, or color shows here.")
-                        .font(.system(size: 14))
-                        .foregroundStyle(theme.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                emptyPreview
             }
         }
-        .padding(16)
+        .padding(18)
+        .animation(reduceMotion ? nil : Theme.selectMotion, value: model.selectedID)
+        .animation(reduceMotion ? nil : Theme.selectMotion, value: model.clipDiff?.older.id)
         .onChange(of: model.previewEditFocusToken) { _, _ in
             draftFocused = true
         }
     }
 
-    private var presentingPlaceholder: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "eye.slash")
-                .font(.system(size: 26, weight: .medium))
+    private var emptyPreview: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 0)
+            Image(systemName: "rectangle.and.text.magnifyingglass")
+                .font(.system(size: 22, weight: .medium))
                 .foregroundStyle(theme.accent)
-                .frame(width: 52, height: 52)
+                .frame(width: 48, height: 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.chip))
+            Text("Nothing selected")
+                .font(theme.brandFont(size: 20))
+                .tracking(-0.2)
+            Text("Choose a clip from the list. The full text, image, or color opens here.")
+                .font(theme.bodyFont(size: 13))
+                .foregroundStyle(theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 280, alignment: .leading)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var presentingPlaceholder: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 0)
+            Image(systemName: "eye.slash")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.chip))
             Text("Titles only")
-                .font(.system(size: 16, weight: .semibold))
+                .font(theme.brandFont(size: 20))
+                .tracking(-0.2)
             Text("Screen sharing or recording is active. Clip contents stay hidden until it stops.")
-                .font(.system(size: 14))
+                .font(theme.bodyFont(size: 13))
                 .foregroundStyle(theme.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 280)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 280, alignment: .leading)
             if model.library == .snippets, let snippet = model.selectedSnippet() {
                 Text(snippet.title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(theme.bodyFont(size: 13, weight: .medium))
                     .foregroundStyle(theme.secondary)
             } else if let clip = model.preview {
                 Text("\(clip.kind.title) · \(clip.sourceAppName)")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(theme.bodyFont(size: 13, weight: .medium))
                     .foregroundStyle(theme.secondary)
             }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -72,14 +95,15 @@ struct PreviewPaneView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(clip.kind.title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(theme.bodyFont(size: 11, weight: .semibold))
                     .foregroundStyle(theme.secondary)
+                    .tracking(0.2)
                 Spacer()
                 if PreviewPasteDraft.supports(clip.kind) {
                     editBeforePasteControls(for: clip)
                 }
                 Text("\(clip.sourceAppName) · \(clip.createdAt.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.system(size: 11))
+                    .font(theme.bodyFont(size: 11))
                     .foregroundStyle(theme.secondary)
             }
             if draftActive {
@@ -439,7 +463,7 @@ struct PreviewPaneView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         .help("Paste the selection as a Markdown link to the page URL")
@@ -454,7 +478,7 @@ struct PreviewPaneView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         .help(obvious.title)
@@ -468,7 +492,7 @@ struct PreviewPaneView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         .help("Turn each line into its own history clip. The original stays as it is.")
@@ -483,7 +507,7 @@ struct PreviewPaneView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         .help("Copy \(tool.title). The saved clip stays as it is.")
@@ -498,7 +522,7 @@ struct PreviewPaneView: View {
                                 .font(.system(size: 11, weight: .medium))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 5)
-                                .background(Capsule().fill(theme.chip))
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.chip))
                         }
                         .buttonStyle(.plain)
                         .help("Copy \(transform.title). The saved clip stays as it is.")
@@ -550,7 +574,13 @@ struct RichTextPreview: NSViewRepresentable {
         }
     }
 
-    private static let surface = NSColor(srgbRed: 0.16, green: 0.145, blue: 0.133, alpha: 1)
+    private static let surface = NSColor(name: nil) { appearance in
+        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        if dark {
+            return NSColor(srgbRed: 0.14, green: 0.15, blue: 0.17, alpha: 1)
+        }
+        return NSColor(srgbRed: 0.98, green: 0.982, blue: 0.988, alpha: 1)
+    }
 
     private static func readable(_ source: NSAttributedString) -> NSAttributedString {
         let result = NSMutableAttributedString(attributedString: source)

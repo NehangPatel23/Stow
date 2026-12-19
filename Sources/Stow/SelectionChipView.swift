@@ -47,10 +47,13 @@ struct SelectionChipView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(theme.card, in: Capsule())
-        .overlay(Capsule().strokeBorder(theme.separator))
+        .background(theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(theme.separator)
+        )
         .shadow(color: theme.shadow, radius: 12, y: 4)
-        .animation(.easeOut(duration: 0.15), value: flash)
+        .animation(Theme.toastMotion, value: flash)
     }
 
     private func chipButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
@@ -64,7 +67,7 @@ struct SelectionChipView: View {
             .foregroundStyle(theme.accent)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(theme.chip, in: Capsule())
+            .background(theme.chip, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
         .help(title)
