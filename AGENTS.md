@@ -28,11 +28,12 @@ Leave out: required accounts, shared team clipboards, plugin stores, assistants 
 
 - `Sources/Stow/` — app shell (panel, ingest, paste, settings, sync UI)
 - `Sources/StowCore/` — pure logic (classify, search, transforms, policies, store)
+- `Sources/StowWidget/` — snippets widget sources
+- `Resources/App/` — app Info.plist, entitlements, Assets
+- `Resources/Widget/` — widget Info.plist and entitlements
 - `Tests/StowTests/` — XCTest; prefer Core-facing unit tests for new behavior
-- `Stow/` — Info.plist, entitlements, Assets
-- `StowWidget/` — snippets widget
 - `docs/clipboard-features.md` — feature tracker
-- `brag-output/` — launch video; composition agent files live under `brag-output/composition/`
+- `docs/media/` — brand icon and launch video; composition source lives under `docs/media/launch/source/`
 
 ## How to work
 
@@ -40,8 +41,8 @@ Leave out: required accounts, shared team clipboards, plugin stores, assistants 
 - After checking a box, update the Done count in `docs/clipboard-features.md` and the matching Current status / badges prose in `README.md`.
 - Keep secrets out of history: concealed types, secret skip, ignore patterns, skip-our-own-copies.
 - Accessibility paste and abbreviation expansion need the Accessibility permission; document that when relevant.
-- Do not commit `build/`, DerivedData, or `brag-output/composition/.hyperframes/`.
-- Do not invent marketing claims or put real clipboard / user data in docs, tests fixtures, or brag media — use obvious placeholders.
+- Do not commit `build/`, DerivedData, `.DS_Store`, or `docs/media/launch/source/composition/.hyperframes/`.
+- Do not invent marketing claims or put real clipboard / user data in docs, tests fixtures, or launch media — use obvious placeholders.
 
 ## Build and test
 

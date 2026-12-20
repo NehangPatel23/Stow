@@ -4,14 +4,14 @@
 Create a short launch-style brag video for Stow.
 
 ## Output
-- Composition directory: `brag-output/composition/`
-- Rendered video: `brag-output/brag.mp4`
+- Composition directory: `docs/media/launch/source/composition/`
+- Rendered video: `docs/media/launch/stow-launch.mp4`
 - Format: landscape — 1920x1080
 - Duration: 20 seconds
 
 ## Source Material
-- Project root: `/Users/nehangpatel/Desktop/Stow`
-- Primary files read: `README.md`, `Sources/Stow/Theme.swift`, `Sources/Stow/PanelRootView.swift`, `brand/app-icon.png`, `docs/clipboard-features.md`
+- Project root: repository root
+- Primary files read: `README.md`, `Sources/Stow/Theme.swift`, `Sources/Stow/PanelRootView.swift`, `docs/media/brand/app-icon.png`, `docs/clipboard-features.md`
 - Product name: Stow
 - Tagline / strongest claim: On-device clipboard history for macOS, ready in a keystroke. / History stays on this Mac.
 - Key UI or visual moment to recreate: ⌘⇧C quick panel — search + clip list + preview pane + shortcut footer; slot-style app icon
@@ -21,7 +21,7 @@ Create a short launch-style brag video for Stow.
   - ⌘⇧C. Everything you copied.
   - Search. Preview. Paste.
   - Stays on this Mac.
-- Assets: `brag-output/app-icon.png`
+- Assets: `docs/media/brand/app-icon.png`
 
 ## Creative Direction
 - Tone preset: polished
@@ -42,12 +42,12 @@ Create a short launch-style brag video for Stow.
 - Accent: `#544536` with soft `#EDDEC2` / pin `#B88547`
 - Display font: Plus Jakarta Sans or SF-adjacent geometric sans (semibold)
 - Body font: same family, regular/medium
-- Visual references: Theme.swift light palette, PanelRootView chrome (icon + Stow + ⌘⇧C chip + search + list|preview + footer keys), brand/app-icon.png
+- Visual references: Theme.swift light palette, PanelRootView chrome (icon + Stow + ⌘⇧C chip + search + list|preview + footer keys), docs/media/brand/app-icon.png
 
 LOOK: Warm cream macOS utility film; stone/tan accents; crisp AppKit-inspired quick panel chrome; geometric sans; restrained polished pacing with soft slides.
 
 ## Storyboard
-Use `brag-output/brag-plan.md` as the creative contract.
+Use `docs/media/launch/source/plan.md` as the creative contract.
 
 Scene summary:
 1. You needed that paste — 3.0s — empty field + hook line + ⌘⇧C keys
@@ -72,7 +72,7 @@ Scene summary:
 - SFX selection guidance: sparse polished UI; prefer low HF-risk from sfx-analysis for repeated ticks
 - SFX analysis guidance: `/Users/nehangpatel/.cursor/skills/brag/assets/sfx/sfx-analysis.md`
 - Exact SFX choice: Hyperframes should choose filenames, timestamps, density, and volume based on the implemented animation.
-- Audio files: copy music and selected SFX into `brag-output/composition/assets/`
+- Audio files: copy music and selected SFX into `docs/media/launch/source/composition/assets/`
 
 ## Hyperframes Instructions
 Load hyperframes (composition contract + data-* timing, format, motion, look), hyperframes-registry, media-use (if available), and hyperframes-cli. Skip storyline/SPEC/REVIEW — brag plan + this brief replace them. `hyperframes check` is the gate. Prefer native Hyperframes conventions.

@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+*.swift text eol=lf
+*.md text eol=lf
+*.plist text eol=lf
+*.entitlements text eol=lf
+*.pbxproj text eol=lf
+*.xcscheme text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.html text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.mp3 binary
+*.ogg binary
+*.woff2 binary
+*.icns binary

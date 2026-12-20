@@ -1396,7 +1396,7 @@
 				3E3C69C43438748781B921C5,
 		);
 		name = Resources;
-		path = Stow;
+		path = Resources/App;
 		sourceTree = "<group>";
 		};
 		00C45FD35CB0F9C5F764F070 /* PBXGroup */ = {
@@ -1417,6 +1417,7 @@
 				EEFE21A1443933CA4DE017DA,
 				47A5B9F2961DC17B7FF68791,
 				D51C55F1B7984E36A173E90C,
+				D51C55F1B7984E36A173E90D,
 				00C45FD35CB0F9C5F764F070,
 		);
 		sourceTree = "<group>";
@@ -1424,13 +1425,21 @@
 		D51C55F1B7984E36A173E90C /* PBXGroup */ = {
 		isa = PBXGroup;
 		children = (
-				B51C55F1B7984E36A173E905,
-				B51C55F1B7984E36A173E906,
 				B51C55F1B7984E36A173E907,
 				B51C55F1B7984E36A173E908,
 		);
+		name = WidgetResources;
+		path = Resources/Widget;
+		sourceTree = "<group>";
+		};
+		D51C55F1B7984E36A173E90D /* PBXGroup */ = {
+		isa = PBXGroup;
+		children = (
+				B51C55F1B7984E36A173E905,
+				B51C55F1B7984E36A173E906,
+		);
 		name = StowWidget;
-		path = StowWidget;
+		path = Sources/StowWidget;
 		sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1767,9 +1776,9 @@
 				GCC_OPTIMIZATION_LEVEL = 0;
 				PRODUCT_NAME = Stow;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nehangpatel.Stow;
-				INFOPLIST_FILE = "Stow/Info.plist";
+				INFOPLIST_FILE = "Resources/App/Info.plist";
 				GENERATE_INFOPLIST_FILE = NO;
-				CODE_SIGN_ENTITLEMENTS = "Stow/Stow.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Resources/App/Stow.entitlements";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
@@ -1800,9 +1809,9 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				PRODUCT_NAME = Stow;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nehangpatel.Stow;
-				INFOPLIST_FILE = "Stow/Info.plist";
+				INFOPLIST_FILE = "Resources/App/Info.plist";
 				GENERATE_INFOPLIST_FILE = NO;
-				CODE_SIGN_ENTITLEMENTS = "Stow/Stow.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "Resources/App/Stow.entitlements";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
@@ -1929,9 +1938,9 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = StowWidget;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nehangpatel.Stow.StowWidget;
-				INFOPLIST_FILE = StowWidget/Info.plist;
+				INFOPLIST_FILE = Resources/Widget/Info.plist;
 				GENERATE_INFOPLIST_FILE = NO;
-				CODE_SIGN_ENTITLEMENTS = StowWidget/StowWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Resources/Widget/StowWidget.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				SKIP_INSTALL = YES;
 		};
@@ -1958,9 +1967,9 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				PRODUCT_NAME = StowWidget;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nehangpatel.Stow.StowWidget;
-				INFOPLIST_FILE = StowWidget/Info.plist;
+				INFOPLIST_FILE = Resources/Widget/Info.plist;
 				GENERATE_INFOPLIST_FILE = NO;
-				CODE_SIGN_ENTITLEMENTS = StowWidget/StowWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Resources/Widget/StowWidget.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				SKIP_INSTALL = YES;
 		};

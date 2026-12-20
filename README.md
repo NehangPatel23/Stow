@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/app-icon.png" alt="Stow" width="96" height="96" />
+  <img src="docs/media/brand/app-icon.png" alt="Stow" width="96" height="96" />
 </p>
 
 <h1 align="center">Stow</h1>
@@ -26,8 +26,8 @@
 </p>
 
 <p align="center">
-  <a href="./brag-output/brag.mp4">
-    <img src="./brag-output/brag.gif" alt="Stow — ⌘⇧C clipboard history on this Mac" width="720" />
+  <a href="./docs/media/launch/stow-launch.mp4">
+    <img src="./docs/media/launch/stow-launch.gif" alt="Stow — ⌘⇧C clipboard history on this Mac" width="720" />
   </a>
 </p>
 
@@ -115,6 +115,18 @@ A required account, a shared team clipboard, a plugin store, and an assistant th
 | Storage | SQLite in Application Support, images beside the database |
 | Spec | [`docs/clipboard-features.md`](./docs/clipboard-features.md) |
 
+## Repository layout
+
+```text
+Sources/Stow          App shell
+Sources/StowCore      Pure logic
+Sources/StowWidget    Widget sources
+Resources/App         App Info.plist, entitlements, assets
+Resources/Widget      Widget Info.plist and entitlements
+Tests/StowTests       XCTest
+docs                  Catalog, brand, and launch media
+```
+
 ---
 
 ## Getting started
@@ -159,10 +171,13 @@ Specific, and current:
 
 | Doc | Role |
 | --- | --- |
+| [`docs/README.md`](./docs/README.md) | Documentation index |
 | [`docs/clipboard-features.md`](./docs/clipboard-features.md) | Feature spec and status tracker: Maccy behaviors, first version, later wave, further ideas |
-| [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md) | Agent instructions for the app (same content) |
-| [`brag-output/brag.mp4`](./brag-output/brag.mp4) | Launch video (preview GIF above links here) |
-| [`brag-output/share-copy.txt`](./brag-output/share-copy.txt) | Short share caption for the launch video |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Build, test, and pull-request notes |
+| [`SECURITY.md`](./SECURITY.md) | How to report a vulnerability |
+| [`AGENTS.md`](./AGENTS.md) | Agent instructions for the app |
+| [`docs/media/launch/stow-launch.mp4`](./docs/media/launch/stow-launch.mp4) | Launch video (preview GIF above links here) |
+| [`docs/media/launch/share-copy.txt`](./docs/media/launch/share-copy.txt) | Short share caption for the launch video |
 
 ---
 

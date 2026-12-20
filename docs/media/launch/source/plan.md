@@ -55,7 +55,7 @@ Placeholder UI data only (fictional): `Meeting notes — ship the panel`, `https
 - Display font: SF Pro Display–like / geometric sans, semibold
 - Body font: SF Pro Text–like / system sans
 - Strongest visual element: slot-style app icon + quick panel (list | preview split + ⌘⇧C chip + shortcut footer)
-- Assets available: `brag-output/app-icon.png`
+- Assets available: `docs/media/brand/app-icon.png`
 
 ## Share copy (draft)
 ⌘⇧C. Clipboard history that lives on this Mac — search, preview, paste back. No account.

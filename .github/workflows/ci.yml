@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build and test
+        run: >
+          xcodebuild
+          -project Stow.xcodeproj
+          -scheme Stow
+          -destination 'platform=macOS'
+          -derivedDataPath build
+          test
